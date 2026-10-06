@@ -10,6 +10,57 @@ Catatan rilis di GitHub diambil dari bagian versi yang sesuai di berkas ini
 
 ---
 
+## [1.0.16] - 2026-10-06
+
+**SELA kini punya dua paket model 3D. Model lama tetap ada, dan pengguna bisa
+memilih mana yang dipakai lewat Pengaturan.**
+
+### Ditambahkan
+
+- **Paket model 3D baru (v1.1) sebagai model bawaan.** Avatar SELA kini hadir
+  dalam dua versi: `v1.1` (berkas `sela_v2.glb`, 9,9 MB) dan `v1.0` (berkas
+  `sela.glb`, 12,5 MB). Pengguna baru langsung memakai versi terbaru, sedangkan
+  versi lama **tidak dihapus** dan tetap bisa dipilih kapan saja.
+- **Pemilih versi di Pengaturan ("Model 3D SELA").** Menampilkan setiap versi
+  beserta nama berkas, ukuran, dan jaminan "lipsync & animasi lengkap", serta
+  menandai mana yang sedang dipakai. Pilihan disimpan di peramban sehingga tetap
+  berlaku setelah aplikasi dibuka kembali, dan bisa dibalik kapan pun.
+- Kedua model dipramuat, sehingga berpindah versi tidak menunggu unduhan.
+- `scripts/cek_model_3d.py` — memeriksa setiap berkas model benar-benar punya
+  morph target lipsync dan kedelapan klip animasi yang dibutuhkan.
+- `scripts/cek_model_3d_ui.py` — memeriksa pemilih versi di peramban sungguhan:
+  model bawaan, pergantian versi, pilihan yang tersimpan, dan animasi yang tetap
+  berjalan di kedua versi.
+- `webui/tests/model3d.test.js` — 20 uji untuk katalog model, pembacaan pilihan,
+  dan perilaku antarmuka.
+
+### Diubah
+
+- `Avatar3D.jsx` memuat berkas model dari katalog (`MODEL_3D`) alih-alih
+  memaku `/models/sela.glb`, dan melaporkan berkas yang benar-benar dipakai
+  lewat `window.__sela3d.berkas` untuk keperluan pemeriksaan.
+- `docs/ARSITEKTUR.md`: bagian Model 3D ditulis ulang — daftar kedua versi,
+  tabel medan katalog, dan langkah menambah paket model baru.
+- `docs/PENGUJIAN.md`: bagian baru "Lipsync pada kedua versi model 3D", dan
+  daftar periksa akhir ditambah satu butir.
+- `README.md`: keterangan avatar 3D menyebut kedua versi yang bisa dipilih.
+
+### Catatan
+
+- Model `v1.1` memakai nama morph `blink_l`/`blink_r`/`blink_all`, sedangkan
+  `v1.0` memakai `blink.l`/`blink.r`/`blink.all`. Normalisasi nama di
+  `Avatar3D.jsx` sudah menyamakan keduanya, jadi lipsync dan kedip mata bekerja
+  pada kedua model tanpa cabang kode tambahan.
+
+### Pengujian
+
+`pytest tests/ -q` **272 lulus / 3 dilewati** · `node --test` **79 lulus**
+(+20 uji baru) · ESLint bersih · paritas kiblat `hilang=0` ·
+`cek_model_3d.py` LULUS · `cek_model_3d_ui.py` LULUS ·
+`cek_bundel_rilis.py` LULUS · `cek_pengaturan.py` LULUS (10 bagian).
+
+---
+
 ## [1.0.15] - 2026-09-28
 
 **Mikrofon tidak lagi merekam sendiri saat aplikasi dibuka atau halaman

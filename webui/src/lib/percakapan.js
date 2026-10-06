@@ -75,6 +75,63 @@ export const TINGGI_PIL_KAMERA = 56
 /** Posisi bawaan kartu kamera: di bawah tombol menu, sedikit dari tepi kiri. */
 export const POSISI_KARTU_BAWAAN = { x: 24, y: 96 }
 
+/** Kunci penyimpanan pilihan versi model 3D avatar.
+ *
+ * Model 3D SELA hadir dalam beberapa paket. Model lama TIDAK dihapus - pengguna
+ * bebas memilih salah satu, dan pilihannya diingat di peramban ini.
+ */
+export const KUNCI_MODEL_3D = 'sela_model_3d'
+
+/** Katalog model 3D yang tersedia.
+ *
+ * ``id``    - nilai yang disimpan di penyimpanan peramban dan dipakai sebagai
+ *             kunci berkas; JANGAN diubah tanpa alasan, sebab pilihan pengguna
+ *             lama akan hilang.
+ * ``berkas`` - nama berkas di ``webui/public/models/``.
+ * ``versi``  - nomor versi yang ditampilkan ke pengguna.
+ *
+ * ``bawaan: true`` menandai model yang dipakai pengguna baru.
+ */
+export const MODEL_3D = [
+  {
+    id: 'v11',
+    versi: 'v1.1',
+    berkas: 'sela_v2.glb',
+    ukuran: '9,9 MB',
+    bawaan: true,
+  },
+  {
+    id: 'v10',
+    versi: 'v1.0',
+    berkas: 'sela.glb',
+    ukuran: '12,5 MB',
+    bawaan: false,
+  },
+]
+
+/** Model 3D bawaan (dipakai bila pengguna belum pernah memilih). */
+export const MODEL_3D_BAWAAN = MODEL_3D.find((m) => m.bawaan) || MODEL_3D[0]
+
+/** Ambil model 3D dari daftar berdasarkan ``id``; jatuh ke bawaan bila kosong
+ *  atau tidak dikenal (mis. pilihan lama yang modelnya sudah tidak ada). */
+export function model3dDari(id) {
+  return MODEL_3D.find((m) => m.id === id) || MODEL_3D_BAWAAN
+}
+
+/** Baca pilihan model 3D pengguna dari penyimpanan peramban.
+ *
+ * Selalu mengembalikan objek model yang sah, sehingga pemanggil tidak perlu
+ * memeriksa ``null`` dan tidak akan pernah memuat berkas yang tidak ada. */
+export function model3dBaca() {
+  try {
+    if (typeof localStorage === 'undefined') return MODEL_3D_BAWAAN
+    return model3dDari(localStorage.getItem(KUNCI_MODEL_3D))
+  } catch (_) {
+    return MODEL_3D_BAWAAN
+  }
+}
+
+
 /**
  * Jepit posisi kartu kamera agar seluruh kartunya tetap di dalam jendela.
  *

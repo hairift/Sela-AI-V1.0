@@ -19,6 +19,7 @@ import { Suspense, useMemo, useRef, useEffect, useState, Component } from 'react
 import { Canvas, useFrame } from '@react-three/fiber'
 import { ContactShadows, Html, PerspectiveCamera, useGLTF, useAnimations, Environment } from '@react-three/drei'
 import * as THREE from 'three'
+import { MODEL_3D, model3dBaca } from '../lib/percakapan'
 
 class PembatasGalatAvatar extends Component {
   constructor(props) {
@@ -304,7 +305,7 @@ function AvatarFallback() {
   )
 }
 
-function SelaModel({ state, gerakan, lipRef }) {
+function SelaModel({ state, gerakan, lipRef, berkasModel }) {
   const groupRef = useRef(null)
   const blinkRef = useRef({
     elapsed: 0,
@@ -312,7 +313,7 @@ function SelaModel({ state, gerakan, lipRef }) {
     start: 0,
     nextAt: 1.2 + Math.random() * 2.8,
   })
-  const { scene, animations } = useGLTF('/models/sela.glb')
+  const { scene, animations } = useGLTF(`/models/${berkasModel}`)
   const { actions, mixer } = useAnimations(animations, groupRef)
 
   const [gerakanJalan, setGerakanJalan] = useState(null)
@@ -347,7 +348,10 @@ function SelaModel({ state, gerakan, lipRef }) {
     console.log('[Avatar 3D] jumlah tulang:', tulang.length)
 
     try {
-      window.__sela3d = { scene, actions, tulang, mixer }
+      // `berkas` ikut dipaparkan supaya pemeriksa bisa tahu model MANA yang
+      // benar-benar dipakai aplikasi - tanpa perlu mengintip lalu lintas
+      // jaringan. Lebih andal daripada menebak dari permintaan HTTP.
+      window.__sela3d = { scene, actions, tulang, mixer, berkas: berkasModel }
     } catch (_) {
       // diabaikan
     }
@@ -358,7 +362,7 @@ function SelaModel({ state, gerakan, lipRef }) {
           'tampak kaku di pose istirahat.',
       )
     }
-  }, [actions, scene, mixer])
+  }, [actions, scene, mixer, berkasModel])
 
   useEffect(() => {
     const nama = gerakan?.nama
@@ -541,7 +545,7 @@ function SelaModel({ state, gerakan, lipRef }) {
   )
 }
 
-function SelaAvatar3D({ state, theme, gerakan, lipRef }) {
+function SelaAvatar3D({ state, theme, gerakan, lipRef, berkasModel }) {
   const isDark = theme === 'dark'
   return (
     <Canvas
@@ -567,7 +571,12 @@ function SelaAvatar3D({ state, theme, gerakan, lipRef }) {
 
       <Suspense fallback={<AvatarFallback />}>
         <Environment preset="city" environmentIntensity={isDark ? 0.50 : 0.60} />
-        <SelaModel state={state} gerakan={gerakan} lipRef={lipRef} />
+        <SelaModel
+          state={state}
+          gerakan={gerakan}
+          lipRef={lipRef}
+          berkasModel={berkasModel}
+        />
         <ContactShadows
           position={[0, SHADOW_Y, 0]}
           opacity={isDark ? 0.4 : 0.25}
@@ -584,6 +593,16 @@ function SelaAvatar3D({ state, theme, gerakan, lipRef }) {
 export default function Avatar3D({ state = 'idle', theme = 'light', gerakan = null, lip = { v: 0, viseme: 'sil' } }) {
   const cfg = STATE_CONFIG[state] ?? STATE_CONFIG.idle
   const isSpeaking = state === 'speaking'
+
+  // Versi model 3D yang dipilih pengguna (di Pengaturan). Dibaca saat komponen
+  // dipasang dan diperbarui lewat peristiwa `sela-model-3d` supaya pergantian
+  // terasa langsung tanpa memuat ulang halaman.
+  const [modelAktif, setModelAktif] = useState(() => model3dBaca())
+  useEffect(() => {
+    const tangkap = () => setModelAktif(model3dBaca())
+    window.addEventListener('sela-model-3d', tangkap)
+    return () => window.removeEventListener('sela-model-3d', tangkap)
+  }, [])
 
   // Ref agar perubahan lipsync tidak memicu render ulang React/Three.
   const lipRef = useRef(lip)
@@ -605,7 +624,17 @@ export default function Avatar3D({ state = 'idle', theme = 'light', gerakan = nu
 
       <div className="absolute inset-0 z-10 w-full h-full pointer-events-auto">
         <PembatasGalatAvatar>
-          <SelaAvatar3D state={state} theme={theme} gerakan={gerakan} lipRef={lipRef} />
+          {/* `key` memaksa Canvas dipasang ulang saat versi model berganti,
+              sehingga model lama benar-benar dilepas dan model baru dimuat
+              bersih - bukan dua model bertumpuk. */}
+          <SelaAvatar3D
+            key={modelAktif.berkas}
+            state={state}
+            theme={theme}
+            gerakan={gerakan}
+            lipRef={lipRef}
+            berkasModel={modelAktif.berkas}
+          />
         </PembatasGalatAvatar>
       </div>
 
@@ -616,8 +645,12 @@ export default function Avatar3D({ state = 'idle', theme = 'light', gerakan = nu
   )
 }
 
-try {
-  useGLTF.preload('/models/sela.glb')
-} catch (_) {
-  // diabaikan
+// Pramuat SEMUA model supaya pergantian versi di Pengaturan tidak terasa
+// lambat. Kegagalan satu model tidak boleh menggagalkan yang lain.
+for (const m of MODEL_3D) {
+  try {
+    useGLTF.preload(`/models/${m.berkas}`)
+  } catch (_) {
+    // diabaikan
+  }
 }

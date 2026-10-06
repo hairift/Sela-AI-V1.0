@@ -204,6 +204,15 @@ export const t = {
     photoRemove: 'Hapus foto',
     photoAskHint: 'Tanyakan soal foto ini, misalnya "saya lagi ngapain?"',
 
+    // Model 3D avatar
+    modelTitle: 'Model 3D SELA',
+    modelDesc: 'Pilih paket model 3D yang dipakai avatar.',
+    modelCurrent: 'Dipakai sekarang',
+    modelSwitch: 'Pakai',
+    modelDetail: 'lipsync & animasi lengkap',
+    modelRestartNote:
+      'Model baru langsung dipakai tanpa memuat ulang. Model lain tetap tersimpan dan bisa dipilih kembali kapan saja.',
+
     // Peta lokasi kampus
     mapRoute: 'Buka Rute',
     mapOpen: 'Lihat Peta',

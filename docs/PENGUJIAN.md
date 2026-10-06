@@ -86,6 +86,21 @@ Saat SELA berbicara, perhatikan mulut avatar.
 
 **Diharapkan:** gerakan halus dan sinkron, tidak kaku.
 
+### 5b. Lipsync pada kedua versi model 3D
+
+SELA punya dua paket model 3D. Ulangi pemeriksaan di atas untuk **kedua versi** —
+ganti versinya di **Pengaturan → Model 3D SELA**, kembali ke beranda, lalu
+periksa lagi.
+
+**Diperiksa**
+- Kedua versi bergerak saat SELA bicara (mulut **dan** animasi tubuh)
+- Model bawaan pengguna baru adalah **v1.1**
+- Setelah memilih versi lain lalu aplikasi dibuka ulang, pilihan itu tetap dipakai
+
+Otomatis:
+`python scripts/cek_model_3d.py` (berkas & isi model) dan
+`python scripts/cek_model_3d_ui.py` (pemilih versi di peramban sungguhan).
+
 ---
 
 ## 6. Kirim teks
@@ -146,6 +161,7 @@ Buka **Pengaturan**.
 - Nilai yang tampil berasal dari mesin AI (bukan nilai palsu)
 - Mengganti **Tema** langsung mengubah tampilan
 - Dropdown **Mikrofon** / **Pengeras Suara** memuat daftar perangkat nyata
+- **Model 3D SELA** menampilkan dua versi dan menandai mana yang sedang dipakai
 - Mengubah pilihan **tersimpan** (muat ulang halaman, nilainya tetap)
 
 ---
@@ -215,6 +231,7 @@ bash run_linux.sh --portrait --kiosk
 
 - [ ] `--doctor` bersih di perangkat target
 - [ ] Alur suara penuh berfungsi (tanya → jawab → suara → lipsync)
+- [ ] Lipsync dan animasi jalan di **kedua** versi model 3D
 - [ ] Bahasa Indonesia menyeluruh
 - [ ] Tata letak benar di orientasi layar yang dipakai
 - [ ] Pengaturan tersimpan dan bertahan setelah muat ulang

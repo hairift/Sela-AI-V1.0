@@ -9,7 +9,13 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { t } from '../lib/translations'
-import { KUNCI_KAMERA } from '../lib/percakapan'
+import {
+  KUNCI_KAMERA,
+  MODEL_3D,
+  KUNCI_MODEL_3D,
+  model3dBaca,
+  MODEL_3D_BAWAAN,
+} from '../lib/percakapan'
 
 const IconChevronLeft = () => (
   <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
@@ -101,6 +107,8 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
     }
   })
   const [logMemuat, setLogMemuat] = useState(false)
+  // Versi model 3D avatar yang dipakai (disimpan di peramban).
+  const [model3dAktif, setModel3dAktif] = useState(() => MODEL_3D_BAWAAN.id)
   // Hasil uji mikrofon.
   const [ujiMicMemuat, setUjiMicMemuat] = useState(false)
   const [ujiMicHasil, setUjiMicHasil] = useState(null)
@@ -340,8 +348,28 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
   // Dimuat sekali saat halaman pengaturan dibuka.
   useEffect(() => {
     muat()
+    setModel3dAktif(model3dBaca().id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Ganti versi model 3D avatar. Disimpan di peramban, lalu Avatar3D
+  // diberi tahu lewat peristiwa supaya model baru langsung dipakai tanpa
+  // memuat ulang halaman. Model lama TIDAK dihapus - pilihan bisa dibalik.
+  const pilihModel3d = (id) => {
+    const pilihan = MODEL_3D.find((m) => m.id === id)
+    if (!pilihan) return
+    setModel3dAktif(pilihan.id)
+    try {
+      localStorage.setItem(KUNCI_MODEL_3D, pilihan.id)
+    } catch (_) {
+      // diabaikan
+    }
+    try {
+      window.dispatchEvent(new Event('sela-model-3d'))
+    } catch (_) {
+      // diabaikan
+    }
+  }
 
   const simpan = async (updates) => {
     setConfig((lama) => ({ ...lama, ...updates }))
@@ -626,6 +654,61 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
               </p>
             </div>
           )}
+        </Kartu>
+
+        <Kartu judul={t.id.modelTitle}>
+          <p className="px-5 pt-1 pb-2 text-xs text-gray-400 dark:text-gray-500 leading-relaxed">
+            {t.id.modelDesc}
+          </p>
+          <div className="px-5 pb-4 space-y-2">
+            {MODEL_3D.map((m) => {
+              const dipakai = m.id === model3dAktif
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  data-model-3d={m.id}
+                  data-dipakai={dipakai ? '1' : '0'}
+                  onClick={() => pilihModel3d(m.id)}
+                  className={`w-full flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-left transition-colors ${
+                    dipakai
+                      ? 'border-blue-500 bg-blue-500/10'
+                      : 'border-gray-200 dark:border-slate-700 hover:border-blue-400'
+                  }`}
+                >
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-2">
+                      <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+                        {m.versi}
+                      </span>
+                      {dipakai && (
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-600 text-white">
+                          {t.id.modelCurrent}
+                        </span>
+                      )}
+                    </span>
+                    <span className="block text-[11px] text-gray-400 dark:text-gray-500 mt-0.5">
+                      {m.berkas} · {m.ukuran} · {t.id.modelDetail}
+                    </span>
+                  </span>
+                  <span
+                    className={`shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                      dipakai ? 'border-blue-600 bg-blue-600' : 'border-gray-300 dark:border-slate-600'
+                    }`}
+                  >
+                    {dipakai && (
+                      <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                    )}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+          <p className="px-5 pb-4 text-[11px] text-gray-400 dark:text-gray-500 leading-relaxed">
+            {t.id.modelRestartNote}
+          </p>
         </Kartu>
 
         <Kartu judul={t.id.sectionShortcuts}>

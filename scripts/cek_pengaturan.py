@@ -45,6 +45,7 @@ BAGIAN_WAJIB = [
     "Mesin AI",
     "Suara & Mikrofon",
     "Kamera",
+    "Model 3D SELA",
     "Pintasan Papan Tik",
     "Alat (MCP)",
     "Perangkat & Aktivasi",

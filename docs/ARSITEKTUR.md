@@ -167,15 +167,54 @@ tetap jalan.
 
 ## Model 3D
 
-`webui/public/models/sela.glb` berisi:
+SELA menyediakan **lebih dari satu paket model 3D**, dan pengguna bebas memilih
+mana yang dipakai. Model lama **tidak dihapus** saat versi baru ditambahkan.
 
-| Jenis | Isi |
+| Versi | Berkas | Ukuran | Animasi | Morph target |
+| --- | --- | --- | --- | --- |
+| **v1.1** (bawaan) | `sela_v2.glb` | 9,9 MB | `Idle`, `Talking`, `Thinking`, `Greeting`, `Goodbye`, `Confused`, `Nodding`, `Shaking Head` | `a`, `i`, `u`, `e`, `o`, `blink_l`, `blink_r`, `blink_all` |
+| v1.0 | `sela.glb` | 12,5 MB | sama seperti di atas | `a`, `i`, `u`, `e`, `o`, `blink.l`, `blink.r`, `blink.all` |
+
+Kedua paket memakai **delapan klip animasi yang sama**, sehingga logika gerak di
+`Avatar3D.jsx` tidak perlu bercabang per versi. Nama morph target sedikit
+berbeda (`blink_l` vs `blink.l`) tetapi normalisasi di `MORPH_ALIASES` menyamakan
+keduanya — jadi lipsync dan kedip mata bekerja pada kedua model.
+
+`Talking_%temp` (hanya ada di model v1.0) sengaja **tidak** diputar karena ia
+menganimasikan bobot mulut dan akan bertabrakan dengan lipsync.
+
+### Katalog model dan pemilih versi
+
+Katalognya ada di `webui/src/lib/percakapan.js` (`MODEL_3D`). Setiap entri
+mempunyai:
+
+| Medan | Arti |
 | --- | --- |
-| Animasi | `Idle`, `Talking`, `Thinking`, `Greeting`, `Goodbye`, `Confused`, `Nodding`, `Shaking Head` |
-| Morph target | `a`, `i`, `u`, `e`, `o`, `blink.l`, `blink.r`, `blink.all` |
+| `id` | nilai yang disimpan di penyimpanan peramban (`sela_model_3d`) |
+| `versi` | nomor versi yang ditampilkan ke pengguna (mis. `v1.1`) |
+| `berkas` | nama berkas di `webui/public/models/` |
+| `ukuran` | ukuran berkas untuk ditampilkan |
+| `bawaan` | `true` untuk model yang dipakai pengguna baru |
 
-`Talking_%temp` sengaja **tidak** diputar karena ia menganimasikan bobot mulut
-dan akan bertabrakan dengan lipsync.
+Pengguna memilih versi di **Pengaturan → Model 3D SELA**. Pilihannya disimpan di
+`localStorage` sehingga tetap berlaku setelah aplikasi dibuka kembali, dan
+`Avatar3D` menanggapi peristiwa `sela-model-3d` supaya pergantian langsung
+terasa. Pilihan yang tidak dikenal (mis. sisa versi yang sudah dihapus) jatuh ke
+model bawaan, bukan menampilkan avatar kosong.
+
+Semua model di katalog **dipramuat** (`useGLTF.preload`) agar pergantian versi
+tidak menunggu unduhan.
+
+### Menambah paket model baru
+
+1. Salin berkas `.glb` ke `webui/public/models/` dengan nama baru (jangan
+   menimpa berkas lama).
+2. Pastikan model memuat kedelapan klip animasi dan kelima morph viseme
+   (`a, i, u, e, o`) plus morph kedip mata. Periksa dengan
+   `python scripts/cek_model_3d.py`.
+3. Tambahkan entri baru ke `MODEL_3D` di `webui/src/lib/percakapan.js`.
+4. Jalankan `python scripts/cek_model_3d_ui.py` untuk membuktikan pemilih versi
+   bekerja di peramban sungguhan.
 
 Gerakan sekali-jalan (`Greeting`, `Goodbye`, …) dipicu oleh properti `gerakan`
 dari mesin AI, sama seperti pada aplikasi SELA Desktop.

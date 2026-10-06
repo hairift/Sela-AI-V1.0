@@ -42,7 +42,7 @@ Hasil paket `.exe` (dijalankan dari `dist/sela-ai/`):
 | Fitur | Keterangan |
 | --- | --- |
 | **Antarmuka kios modern** | Desain kartu kaca (glassmorphism), tata letak potret **dan** desktop |
-| **Avatar 3D + lipsync** | Model `sela.glb` dengan animasi (Idle/Talking/Thinking/Greeting/…) dan mulut yang bergerak mengikuti suara asli |
+| **Avatar 3D + lipsync** | Dua paket model 3D (`v1.1` dan `v1.0`) yang bisa dipilih di Pengaturan, dengan animasi (Idle/Talking/Thinking/Greeting/…) dan mulut yang bergerak mengikuti suara asli |
 | **Bahasa Indonesia penuh** | Seluruh tombol, judul, dan pesan dalam Bahasa Indonesia |
 | **Suara dua arah** | Mikrofon → teks, jawaban → suara, dengan tombol besar di tengah layar |
 | **Panel percakapan** | Riwayat sesi, pertanyaan populer, kirim teks, sembunyikan/tampilkan panel |
@@ -260,7 +260,7 @@ Sela-AI-V1.0/
 ├── webui/                   # ★ Antarmuka React (sumber + hasil build)
 │   ├── src/components/      # Avatar3D, ChatPanel, Navbar, Settings, …
 │   ├── src/lib/             # bridge.js, useSelaBridge.js, translations.js
-│   └── public/models/sela.glb
+│   └── public/models/       # Paket model 3D avatar (sela.glb, sela_v2.glb)
 ├── libs/                    # Opus & AEC untuk win/mac/linux (x64 & arm64)
 ├── scripts/                 # Skrip build (.exe/.deb/.dmg) + utilitas
 └── docs/                    # Dokumentasi Bahasa Indonesia
