@@ -10,6 +10,11 @@ kontak yang bisa dihubungi, sehingga SELA tidak berhalusinasi.
 
 from __future__ import annotations
 
+import re
+import ssl
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
 from typing import Any, Dict, List, Optional
 
 from src.logging import get_logger
@@ -19,7 +24,79 @@ from .rag import LexicalIndex, muat_dokumen
 logger = get_logger()
 
 # Kontak resmi yang diberikan bila informasi tidak ditemukan di dokumen.
-KONTAK = "Admin PMB UCIC (WhatsApp 0812 1670 0519) atau pmb.cic.ac.id"
+KONTAK = "Customer Service / Admin PMB UCIC (WhatsApp 0812 1670 0519) atau https://pmb.cic.ac.id/"
+
+_KATA_KUNCI_PUSTAKA = (
+    "buku", "pustaka", "perpustakaan", "opac", "katalog", "referensi", "bacaan", "skripsi", "jurnal",
+)
+_KATA_BUANG_PUSTAKA = {
+    "buku", "pustaka", "perpustakaan", "opac", "katalog", "ucic", "cic", "kampus",
+    "apa", "saja", "yang", "ada", "di", "tersedia", "cari", "carikan", "tentang",
+    "mengenai", "seputar", "daftar", "list", "info", "judul", "koleksi", "mohon",
+    "tolong", "bisa", "pinjam",
+}
+
+
+def _cari_pustaka_live(pertanyaan: str, limit: int = 8) -> str:
+    """Cari katalog buku langsung di OPAC pustaka.cic.ac.id (XML MODS v3)."""
+    low = pertanyaan.lower()
+    if not any(k in low for k in _KATA_KUNCI_PUSTAKA):
+        return ""
+    tokens = [
+        t for t in re.findall(r"[a-z0-9]+", low)
+        if len(t) >= 2 and t not in _KATA_BUANG_PUSTAKA and t not in ("atau", "dan", "yang")
+    ]
+    kandidat_query = []
+    if len(tokens) >= 2:
+        kandidat_query.append(" ".join(tokens[:2]))
+    if tokens:
+        kandidat_query.append(tokens[0])
+    kandidat_query.append("")
+
+    try:
+        ns = {"m": "http://www.loc.gov/mods/v3", "s": "http://slims.web.id"}
+        ctx = ssl._create_unverified_context()
+        for query in kandidat_query:
+            url = "https://pustaka.cic.ac.id/index.php?" + urllib.parse.urlencode(
+                {"resultXML": "true", "keywords": query, "search": "search"}
+            )
+            req = urllib.request.Request(url, headers={"User-Agent": "SELA-AI/1.0"})
+            with urllib.request.urlopen(req, timeout=5, context=ctx) as resp:
+                raw_xml = resp.read().strip()
+            if not raw_xml.startswith(b"<"):
+                continue
+            root = ET.fromstring(raw_xml)
+            total = root.findtext(".//s:modsResultNum", "", ns)
+            items: List[str] = []
+            for mod in root.findall("m:mods", ns):
+                bid = mod.get("ID", "")
+                title = (mod.findtext("m:titleInfo/m:title", "", ns) or "").strip()
+                authors = [
+                    (np_el.text or "").strip()
+                    for np_el in mod.findall("m:name/m:namePart", ns)
+                    if (np_el.text or "").strip()
+                ]
+                year = (mod.findtext("m:originInfo/m:place/m:dateIssued", "", ns) or "").strip()
+                combined = f"{title} {' '.join(authors)}".lower()
+                if not title or "kusnadi" in combined:
+                    continue
+                au_str = ", ".join(authors) if authors else "-"
+                yr_str = f" ({year})" if year else ""
+                items.append(
+                    f"- {title}{yr_str} | Penulis: {au_str} | https://pustaka.cic.ac.id/index.php?p=show_detail&id={bid}"
+                )
+                if len(items) >= limit:
+                    break
+            if items:
+                ket_q = f" kata kunci '{query}'" if query else " terbaru"
+                return (
+                    f"[KATALOG LIVE PUSTAKA UCIC ({total or len(items)} total di OPAC, pencarian{ket_q})]\n"
+                    + "\n".join(items)
+                )
+        return ""
+    except Exception as exc:
+        logger.debug(f"Tool kampus: pencarian live pustaka dilewati: {exc}")
+        return ""
 
 
 def _ambil_argumen(args: Any, nama: str) -> str:
@@ -115,14 +192,22 @@ def cari_info_kampus(args: Any = None) -> str:
         logger.error(f"Tool kampus: pencarian gagal: {e}", exc_info=True)
         kandidat = []
 
-    if not kandidat:
+    pustaka_live = _cari_pustaka_live(pertanyaan)
+
+    if not kandidat and not pustaka_live:
         return (
             "Informasi itu belum tercatat di basis pengetahuan resmi UCIC. "
             "Jawab dengan jujur bahwa datanya belum tersedia, jangan menebak, "
             f"lalu arahkan pengguna menghubungi {KONTAK}."
         )
 
-    konteks = _format_konteks(kandidat)
+    bagian: List[str] = []
+    if kandidat:
+        bagian.append(_format_konteks(kandidat))
+    if pustaka_live:
+        bagian.append(pustaka_live)
+
+    konteks = "\n\n".join(bagian)
     return (
         "Jawab HANYA berdasarkan dokumen resmi UCIC di bawah ini. "
         "Jangan menambah fakta yang tidak tertulis di sana.\n\n"

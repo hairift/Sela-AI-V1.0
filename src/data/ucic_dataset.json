@@ -76,7 +76,7 @@
       "visi 2030"
     ],
     "title": "Visi dan Misi UCIC",
-    "content": "Visi UCIC: Menjadi universitas yang unggul dan berprestasi, berorientasi pada teknologi dan kewirausahaan (technopreneur), untuk mendukung masyarakat daerah melalui pendidikan yang inovatif, adaptif, dan berdaya saing global.\n\nMisi UCIC:\n1. Menyelenggarakan pendidikan tinggi berkualitas untuk menghasilkan lulusan adaptif, kreatif, dan kompeten berbasis teknologi informasi.\n2. Mendorong lingkungan inovatif dalam teknologi, bisnis, seni, dan sains.\n3. Melaksanakan Tri Dharma Perguruan Tinggi (pendidikan, penelitian, pengabdian masyarakat) secara profesional dan berkualitas.\n4. Menyediakan akses pendidikan yang terjangkau dan relevan dengan perkembangan zaman.\n5. Mengembangkan kerja sama nasional dan internasional, termasuk dengan industri dan UMKM, untuk meningkatkan mutu akademik dan jiwa technopreneurship sivitas akademika."
+    "content": "Visi UCIC (cic.ac.id/informasi/visi-misi): Menjadi Universitas yang unggul dan inovatif dalam pengembangan teknologi dan kecerdasan buatan serta berjiwa kewirausahaan untuk menghasilkan solusi yang berdampak, serta berdaya saing menuju tingkat internasional.\n\nMisi UCIC:\n1. Menyelenggarakan pendidikan tinggi dengan kurikulum berbasis OBE bermuatan teknologi, kecerdasan buatan (AI), dan kewirausahaan yang adaptif serta relevan secara global.\n2. Menghasilkan penelitian dan inovasi teknologi kecerdasan buatan yang memberikan kontribusi nyata.\n3. Melaksanakan pengabdian kepada masyarakat berbasis teknologi terapan hasil riset dan inovasi.\n4. Membangun ekosistem kewirausahaan teknologi melalui sinergi erat dengan industri, pemerintah, dan komunitas.\n5. Memperluas kerja sama nasional maupun internasional di bidang pendidikan, penelitian, PkM, dan inovasi teknologi informasi."
   },
   {
     "id": "great_values",
@@ -90,8 +90,8 @@
       "creativity",
       "grit"
     ],
-    "title": "CIC GREAT — Nilai Dasar UCIC",
-    "content": "CIC GREAT adalah nilai dasar yang menjadi karakter Universitas CIC:\n- Creativity — Menciptakan gagasan baru dan inovatif.\n- Initiative — Berani bertindak tanpa menunggu instruksi.\n- Critical Thinking — Berpikir rasional & menganalisis fakta.\n- Grit — Pantang menyerah dalam mencapai tujuan.\n- Respectful — Menghargai keberagaman & menjunjung etika.\n- Entrepreneurship — Berpikir sebagai inovator dan pencipta peluang.\n- Accountable — Bertanggung jawab atas setiap tugas.\n- Teamwork — Membangun kolaborasi efektif untuk tujuan bersama."
+    "title": "CIC GREAT - Nilai Dasar UCIC",
+    "content": "CIC GREAT adalah nilai dasar yang menjadi karakter Universitas CIC:\n- Creativity - Menciptakan gagasan baru dan inovatif.\n- Initiative - Berani bertindak tanpa menunggu instruksi.\n- Critical Thinking - Berpikir rasional & menganalisis fakta.\n- Grit - Pantang menyerah dalam mencapai tujuan.\n- Respectful - Menghargai keberagaman & menjunjung etika.\n- Entrepreneurship - Berpikir sebagai inovator dan pencipta peluang.\n- Accountable - Bertanggung jawab atas setiap tugas.\n- Teamwork - Membangun kolaborasi efektif untuk tujuan bersama."
   },
   {
     "id": "logo_ucic",
@@ -229,94 +229,7 @@
       "camaba"
     ],
     "title": "Pendaftaran Mahasiswa Baru (PMB) UCIC",
-    "content": "Pendaftaran mahasiswa baru UCIC dapat dilakukan online melalui https://pmb.cic.ac.id/register atau offline dengan datang langsung ke kampus UCIC.\n\nAlur pendaftaran/daftar ulang:\n1. Calon mahasiswa mengisi registrasi lengkap di https://pmb.cic.ac.id/\n2. Melakukan pembayaran biaya registrasi, perlengkapan, dan pembayaran tahap 1.\n3. Mengirim bukti transfer jika menggunakan rekening/transfer.\n4. Menunggu verifikasi dari tim PMB.\n5. Mengunggah berkas persyaratan (ijazah/SKL, KTP, KK, akta kelahiran, pas foto).\n6. Masuk ke grup CAMABA.\n7. Menunggu informasi lanjutan dari kampus.\n\nSistem perkuliahan bersifat hybrid (kombinasi tatap muka/offline dan daring/online), memberi fleksibilitas menyesuaikan perkembangan teknologi dan kebutuhan pembelajaran."
-  },
-  {
-    "id": "biaya_kuliah",
-    "category": "biaya",
-    "keywords": [
-      "biaya",
-      "ukt",
-      "spp",
-      "kuliah",
-      "bayar",
-      "cicilan",
-      "harga",
-      "tarif",
-      "uang",
-      "bayaran",
-      "mahal gak",
-      "cicil",
-      "uang masuk",
-      "metode pembayaran",
-      "virtual account",
-      "e-wallet",
-      "midtrans",
-      "biaya 2026",
-      "pmb 2026",
-      "ta 2026 2027",
-      "bayar 3 bulan",
-      "bayar semester",
-      "bayar setahun"
-    ],
-    "title": "Biaya Kuliah UCIC TA 2026/2027",
-    "content": "Biaya kuliah UCIC TA 2026/2027 memiliki 3 opsi pembayaran:\n1. Bayar 3 bulan atau setengah semester.\n2. Bayar 1 semester atau 6 bulan, dengan potongan Rp170.000.\n3. Bayar 1 tahun atau 2 semester, dengan potongan Rp340.000.\n\nKomponen biaya awal meliputi pendaftaran Rp250.000 dan perlengkapan Rp500.000. DPP mendapat diskon 100% dengan nilai DPP S1 Rp3.000.000 dan DPP D3 Rp2.000.000. Uang gedung Rp4.000.000 mendapat diskon 100%.\n\nNominal total pembayaran berbeda sesuai program studi, jenis kelas, dan skema pembayaran. Kelas yang tersedia pada rincian biaya meliputi reguler, kelas sore, dan RPL khusus S1 Manajemen."
-  },
-  {
-    "id": "biaya_pmb_2026_komponen",
-    "category": "biaya",
-    "keywords": [
-      "biaya",
-      "uang kuliah",
-      "spp",
-      "ukt",
-      "bayar",
-      "cicilan",
-      "3 bulan",
-      "1 semester",
-      "1 tahun",
-      "pmb 2026",
-      "ta 2026 2027",
-      "komponen biaya",
-      "biaya pendaftaran",
-      "perlengkapan",
-      "dpp",
-      "uang gedung",
-      "gedung 4jt",
-      "diskon dpp",
-      "diskon gedung"
-    ],
-    "title": "Komponen Biaya PMB UCIC TA 2026/2027",
-    "content": "Komponen biaya PMB UCIC TA 2026/2027:\n- Pendaftaran: Rp250.000.\n- Perlengkapan: Rp500.000.\n- DPP S1: Rp3.000.000, mendapat diskon 100%.\n- DPP D3: Rp2.000.000, mendapat diskon 100%.\n- Uang gedung: Rp4.000.000, mendapat diskon 100%.\n\nTotal pembayaran awal dihitung dari biaya tahap kuliah, pendaftaran, dan perlengkapan sesuai pilihan program studi dan kelas."
-  },
-  {
-    "id": "biaya_pmb_2026_opsi_pembayaran",
-    "category": "biaya",
-    "keywords": [
-      "biaya",
-      "uang kuliah",
-      "spp",
-      "ukt",
-      "bayar",
-      "cicilan",
-      "3 bulan",
-      "1 semester",
-      "1 tahun",
-      "pmb 2026",
-      "ta 2026 2027",
-      "opsi pembayaran",
-      "bayar 3 bulan",
-      "bayar tahap 1",
-      "bayar setengah semester",
-      "bayar 1 semester",
-      "bayar 6 bulan",
-      "bayar 1 tahun",
-      "bayar 2 semester",
-      "diskon 170",
-      "diskon 340"
-    ],
-    "title": "Opsi Pembayaran Biaya Kuliah UCIC TA 2026/2027",
-    "content": "Opsi pembayaran biaya kuliah UCIC TA 2026/2027:\n1. Bayar 3 bulan: pembayaran tahap 1 atau setengah semester.\n2. Bayar 1 semester: pembayaran tahap 1 dan 2 untuk 6 bulan, mendapat potongan Rp170.000.\n3. Bayar 1 tahun: pembayaran tahap 1, 2, 3, dan 4 untuk 2 semester, mendapat potongan Rp340.000.\n\nSetiap opsi memiliki total berbeda sesuai program studi, kelas reguler, kelas sore, atau RPL."
+    "content": "Pendaftaran mahasiswa baru UCIC dapat dilakukan online melalui https://pmb.cic.ac.id/register atau langsung datang ke Kampus UCIC (Jl. Kesambi No. 202, Kota Cirebon).\n\nAlur pendaftaran/daftar ulang:\n1. Calon mahasiswa mengisi registrasi lengkap di https://pmb.cic.ac.id/\n2. Menanyakan rincian pembayaran & promo gelombang berjalan ke Customer Service PMB (WhatsApp 0812 1670 0519) lalu menyelesaikan administrasi tagihan sesuai akun PMB.\n3. Mengirim bukti transfer ke Admin PMB jika menggunakan rekening/transfer.\n4. Menunggu verifikasi dari tim PMB.\n5. Mengunggah berkas persyaratan (ijazah/SKL, KTP, KK, akta kelahiran, pas foto).\n6. Masuk ke grup CAMABA dan mengikuti informasi lanjutan kampus.\n\nSistem perkuliahan menerapkan pendekatan hybrid (kombinasi tatap muka/offline dan daring/online)."
   },
   {
     "id": "beasiswa",
@@ -364,7 +277,7 @@
       "lecturer"
     ],
     "title": "Daftar Dosen UCIC",
-    "content": "Daftar dosen dan mata kuliah di UCIC:\n\n1. Turini, S.E. — Pengembangan Karakter\n2. Chang Yulius Darmawan, M.Psi., Psi. — Pengembangan Karakter\n3. Victor Asih, S.Si., M.T. — Arsitektur dan Organisasi Komputer, Sistem Operasi\n4. Viar Dwi Kartika, S.Pd., M.Pd. — General English\n5. Linda Norhan, S.T., M.T. — Aljabar Linier Matriks\n6. Taufan Huneman, M.H. — Pancasila, Kewarganegaraan, dan Anti Korupsi\n7. Sudadi Pranata, S.E., M.Si. — Pancasila, Kewarganegaraan, dan Anti Korupsi\n8. Bambang Sugiarto, S.Kom., M.Kom. — Pemrograman Internet, Rekayasa Aplikasi Internet\n9. Petrus Sokibi, S.Kom., M.Kom. — Algoritma Pemrograman, Struktur Data\n10. Kusnadi, S.Kom., M.Kom. — Algoritma Pemrograman\n11. Mohammad Umar Fakhrudin, S.Pd., M.Pd. — Bahasa Indonesia, Intermediate English\n12. Ridho Taufiq Subagio, S.T., M.Kom. — Komunikasi Data dan Jaringan\n13. Marsani Asfi, S.Si., M.Si. — Kecerdasan Buatan"
+    "content": "Daftar dosen dan mata kuliah di UCIC:\n\n1. Turini, S.E. - Pengembangan Karakter\n2. Chang Yulius Darmawan, M.Psi., Psi. - Pengembangan Karakter\n3. Victor Asih, S.Si., M.T. - Arsitektur dan Organisasi Komputer, Sistem Operasi\n4. Viar Dwi Kartika, S.Pd., M.Pd. - General English\n5. Linda Norhan, S.T., M.T. - Aljabar Linier Matriks\n6. Taufan Huneman, M.H. - Pancasila, Kewarganegaraan, dan Anti Korupsi\n7. Sudadi Pranata, S.E., M.Si. - Pancasila, Kewarganegaraan, dan Anti Korupsi\n8. Bambang Sugiarto, S.Kom., M.Kom. - Pemrograman Internet, Rekayasa Aplikasi Internet\n9. Petrus Sokibi, S.Kom., M.Kom. - Algoritma Pemrograman, Struktur Data\n10. Mohammad Umar Fakhrudin, S.Pd., M.Pd. - Bahasa Indonesia, Intermediate English\n11. Ridho Taufiq Subagio, S.T., M.Kom. - Komunikasi Data dan Jaringan\n12. Marsani Asfi, S.Si., M.Si. - Kecerdasan Buatan"
   },
   {
     "id": "prodi_teknik_informatika_detail",
@@ -529,7 +442,7 @@
       "bisa cicilan"
     ],
     "title": "FAQ - Pertanyaan Umum tentang UCIC",
-    "content": "Apakah UCIC bagus? UCIC adalah kampus teknologi AI di Kota Cirebon yang berfokus pada teknologi, bisnis, pendidikan, sains, dan kewirausahaan.\n\nApa saja fakultas dan prodi di UCIC? UCIC memiliki FTI dengan S1 Teknik Informatika, S1 Sistem Informasi, S1 DKV, dan D3 Manajemen Informatika; FEB dengan S1 Manajemen, S1 Akuntansi, S1 Bisnis Digital, dan D3 Manajemen Bisnis; serta FPS dengan S1 Pendidikan Kepelatihan Olahraga.\n\nApakah ada kelas karyawan? Ada, kelas karyawan tersedia untuk FTI dan FEB.\n\nApa saja fasilitas UCIC? Fasilitas UCIC meliputi Campus 1, Campus Hub, Convention Hall, Multimedia/DM/3D Virtual Reality Lab, Ruangan Kelas, AI & Data Analysis Lab, Computer Lab, Ruang Meeting, Perpustakaan, Ruang Podcast, Student Business Corner, dan Auditorium.\n\nBagaimana cara daftar? Calon mahasiswa dapat daftar online melalui https://pmb.cic.ac.id/register atau menghubungi WhatsApp PMB 0812 1670 0519."
+    "content": "Apakah UCIC bagus? UCIC adalah kampus teknologi AI di Kota Cirebon yang berfokus pada teknologi, bisnis, pendidikan, sains, dan kewirausahaan.\n\nApa saja fakultas dan prodi di UCIC? UCIC memiliki FTI dengan S1 Teknik Informatika, S1 Sistem Informasi, S1 DKV, dan D3 Manajemen Informatika; FEB dengan S1 Manajemen, S1 Akuntansi, S1 Bisnis Digital, dan D3 Manajemen Bisnis; FPS dengan S1 Pendidikan Kepelatihan Olahraga dan S1 Pendidikan Matematika, serta Fakultas Pascasarjana dengan S2 Magister Manajemen.\n\nApakah ada kelas karyawan? Ada, kelas karyawan tersedia untuk FTI dan FEB.\n\nApa saja fasilitas UCIC? Fasilitas UCIC meliputi Campus 1, Campus Hub, Convention Hall, Multimedia/DM/3D Virtual Reality Lab, Ruangan Kelas, AI & Data Analysis Lab, Computer Lab, Ruang Meeting, Perpustakaan, Ruang Podcast, Student Business Corner, dan Auditorium.\n\nBagaimana cara daftar? Calon mahasiswa dapat daftar online melalui https://pmb.cic.ac.id/register atau menghubungi WhatsApp PMB 0812 1670 0519."
   },
   {
     "id": "dosen_fti",
@@ -548,7 +461,7 @@
       "mi"
     ],
     "title": "Dosen Fakultas Teknologi dan Informasi (FTI)",
-    "content": "Dosen yang mengajar di Fakultas Teknologi dan Informasi (FTI) untuk program studi Teknik Informatika, Sistem Informasi, dan Manajemen Informatika antara lain:\n1. Petrus Sokibi, S.Kom., M.Kom.\n2. Bambang Sugiarto, S.Kom., M.Kom.\n3. Victor Asih, S.Si., M.T.\n4. Marsani Asfi, S.Si., M.Si.\n5. Ridho Taufiq Subagio, S.T., M.Kom.\n6. Kusnadi, S.Kom., M.Kom.\n7. Rifqi Fahrudin, S.Kom., M.Kom.\n8. Lena Magdalena, S.Kom., M.Kom.\n9. Agus Sevitiana, S.Kom., M.Kom.\n10. Mesi Febima, S.Kom., M.Kom.\nMereka ahli di berbagai bidang Ilmu Komputer seperti Algoritma, Rekayasa Perangkat Lunak, Jaringan, AI, dan Struktur Data."
+    "content": "Dosen yang mengajar di Fakultas Teknologi dan Informasi (FTI) untuk program studi Teknik Informatika, Sistem Informasi, dan Manajemen Informatika antara lain:\n1. Petrus Sokibi, S.Kom., M.Kom.\n2. Bambang Sugiarto, S.Kom., M.Kom.\n3. Victor Asih, S.Si., M.T.\n4. Marsani Asfi, S.Si., M.Si.\n5. Ridho Taufiq Subagio, S.T., M.Kom.\n6. Rifqi Fahrudin, S.Kom., M.Kom.\n7. Lena Magdalena, S.Kom., M.Kom.\n8. Agus Sevitiana, S.Kom., M.Kom.\n9. Mesi Febima, S.Kom., M.Kom.\nMereka ahli di berbagai bidang Ilmu Komputer seperti Algoritma, Rekayasa Perangkat Lunak, Jaringan, AI, dan Struktur Data."
   },
   {
     "id": "dosen_dkv",
@@ -1116,251 +1029,6 @@
     "content": "Cara mendaftar di UCIC dapat dilakukan secara online melalui https://pmb.cic.ac.id/register. Jika membutuhkan bantuan pendaftaran, calon mahasiswa dapat menghubungi Admin PMB melalui WhatsApp 0812 1670 0519. Calon mahasiswa juga dapat datang ke UCIC di Jl. Kesambi No. 58A atau Jl. Kesambi No. 202, Kesambi, Kota Cirebon."
   },
   {
-    "id": "biaya_pmb_gelombang_1_summary",
-    "category": "biaya",
-    "keywords": [
-      "biaya",
-      "spp",
-      "ukt",
-      "uang bangunan",
-      "mahal gak",
-      "bayar",
-      "cicilan",
-      "gelombang",
-      "early bird",
-      "tahap 1",
-      "total tagihan",
-      "diskon",
-      "biaya 3 bulan",
-      "biaya semester",
-      "biaya setahun",
-      "skema 55"
-    ],
-    "title": "Ringkasan Nominal Biaya PMB UCIC TA 2026/2027",
-    "content": "Ringkasan nominal pembayaran awal UCIC TA 2026/2027:\n- Skema Early Bird standar: bayar 3 bulan mulai Rp1.845.000 sampai Rp2.970.000; bayar 1 semester mulai Rp2.770.000 sampai Rp5.020.000; bayar 1 tahun mulai Rp4.790.000 sampai Rp9.290.000.\n- Skema Early Bird 55%: bayar 3 bulan mulai Rp2.470.000 sampai Rp4.240.000; bayar 1 semester mulai Rp4.020.000 sampai Rp7.560.000; bayar 1 tahun mulai Rp7.290.000 sampai Rp14.370.000.\n\nNominal paling rendah terdapat pada program D3 reguler, sedangkan nominal paling tinggi terdapat pada S1 Teknik Informatika/Sistem Informasi/DKV kelas sore pada skema 55%."
-  },
-  {
-    "id": "biaya_teknik_informatika_2026",
-    "category": "biaya",
-    "keywords": [
-      "biaya",
-      "uang kuliah",
-      "spp",
-      "ukt",
-      "bayar",
-      "cicilan",
-      "3 bulan",
-      "1 semester",
-      "1 tahun",
-      "pmb 2026",
-      "ta 2026 2027",
-      "teknik informatika",
-      "ti",
-      "s1 ti",
-      "informatika",
-      "biaya ti",
-      "biaya teknik informatika",
-      "kelas sore teknik informatika"
-    ],
-    "title": "Biaya S1 Teknik Informatika UCIC TA 2026/2027",
-    "content": "Biaya S1 Teknik Informatika UCIC TA 2026/2027 tersedia dalam 3 opsi pembayaran: bayar 3 bulan, bayar 1 semester, dan bayar 1 tahun.\n\nSkema Early Bird standar:\n- Reguler: 3 bulan Rp2.820.000, 1 semester Rp4.720.000, 1 tahun Rp8.690.000.\n- Kelas Sore: 3 bulan Rp2.970.000, 1 semester Rp5.020.000, 1 tahun Rp9.290.000.\n\nSkema Early Bird 55%:\n- Reguler: 3 bulan Rp4.000.000, 1 semester Rp7.080.000, 1 tahun Rp13.410.000.\n- Kelas Sore: 3 bulan Rp4.240.000, 1 semester Rp7.560.000, 1 tahun Rp14.370.000.\n\nTotal pembayaran sudah memasukkan biaya tahap kuliah, pendaftaran Rp250.000, dan perlengkapan Rp500.000. DPP dan uang gedung mendapat diskon 100% pada skema ini."
-  },
-  {
-    "id": "biaya_sistem_informasi_2026",
-    "category": "biaya",
-    "keywords": [
-      "biaya",
-      "uang kuliah",
-      "spp",
-      "ukt",
-      "bayar",
-      "cicilan",
-      "3 bulan",
-      "1 semester",
-      "1 tahun",
-      "pmb 2026",
-      "ta 2026 2027",
-      "sistem informasi",
-      "si",
-      "s1 si",
-      "biaya si",
-      "biaya sistem informasi",
-      "kelas sore sistem informasi"
-    ],
-    "title": "Biaya S1 Sistem Informasi UCIC TA 2026/2027",
-    "content": "Biaya S1 Sistem Informasi UCIC TA 2026/2027 tersedia dalam 3 opsi pembayaran: bayar 3 bulan, bayar 1 semester, dan bayar 1 tahun.\n\nSkema Early Bird standar:\n- Reguler: 3 bulan Rp2.820.000, 1 semester Rp4.720.000, 1 tahun Rp8.690.000.\n- Kelas Sore: 3 bulan Rp2.970.000, 1 semester Rp5.020.000, 1 tahun Rp9.290.000.\n\nSkema Early Bird 55%:\n- Reguler: 3 bulan Rp4.000.000, 1 semester Rp7.080.000, 1 tahun Rp13.410.000.\n- Kelas Sore: 3 bulan Rp4.240.000, 1 semester Rp7.560.000, 1 tahun Rp14.370.000.\n\nTotal pembayaran sudah memasukkan biaya tahap kuliah, pendaftaran Rp250.000, dan perlengkapan Rp500.000. DPP dan uang gedung mendapat diskon 100% pada skema ini."
-  },
-  {
-    "id": "biaya_dkv_2026",
-    "category": "biaya",
-    "keywords": [
-      "biaya",
-      "uang kuliah",
-      "spp",
-      "ukt",
-      "bayar",
-      "cicilan",
-      "3 bulan",
-      "1 semester",
-      "1 tahun",
-      "pmb 2026",
-      "ta 2026 2027",
-      "dkv",
-      "desain komunikasi visual",
-      "biaya dkv",
-      "biaya desain",
-      "kelas sore dkv"
-    ],
-    "title": "Biaya S1 Desain Komunikasi Visual UCIC TA 2026/2027",
-    "content": "Biaya S1 Desain Komunikasi Visual UCIC TA 2026/2027 tersedia dalam 3 opsi pembayaran: bayar 3 bulan, bayar 1 semester, dan bayar 1 tahun.\n\nSkema Early Bird standar:\n- Reguler: 3 bulan Rp2.820.000, 1 semester Rp4.720.000, 1 tahun Rp8.690.000.\n- Kelas Sore: 3 bulan Rp2.970.000, 1 semester Rp5.020.000, 1 tahun Rp9.290.000.\n\nSkema Early Bird 55%:\n- Reguler: 3 bulan Rp4.000.000, 1 semester Rp7.080.000, 1 tahun Rp13.410.000.\n- Kelas Sore: 3 bulan Rp4.240.000, 1 semester Rp7.560.000, 1 tahun Rp14.370.000.\n\nTotal pembayaran sudah memasukkan biaya tahap kuliah, pendaftaran Rp250.000, dan perlengkapan Rp500.000. DPP dan uang gedung mendapat diskon 100% pada skema ini."
-  },
-  {
-    "id": "biaya_manajemen_2026",
-    "category": "biaya",
-    "keywords": [
-      "biaya",
-      "uang kuliah",
-      "spp",
-      "ukt",
-      "bayar",
-      "cicilan",
-      "3 bulan",
-      "1 semester",
-      "1 tahun",
-      "pmb 2026",
-      "ta 2026 2027",
-      "manajemen",
-      "s1 manajemen",
-      "biaya manajemen",
-      "kelas sore manajemen",
-      "rpl manajemen",
-      "biaya rpl"
-    ],
-    "title": "Biaya S1 Manajemen UCIC TA 2026/2027",
-    "content": "Biaya S1 Manajemen UCIC TA 2026/2027 tersedia dalam 3 opsi pembayaran: bayar 3 bulan, bayar 1 semester, dan bayar 1 tahun.\n\nSkema Early Bird standar:\n- Reguler: 3 bulan Rp2.535.000, 1 semester Rp4.150.000, 1 tahun Rp7.550.000.\n- Kelas Sore: 3 bulan Rp2.685.000, 1 semester Rp4.450.000, 1 tahun Rp8.150.000.\n- RPL: 3 bulan Rp2.850.000, 1 semester Rp4.780.000, 1 tahun Rp8.810.000.\n\nSkema Early Bird 55%:\n- Reguler: 3 bulan Rp3.555.000, 1 semester Rp6.190.000, 1 tahun Rp11.630.000.\n- Kelas Sore: 3 bulan Rp3.790.000, 1 semester Rp6.660.000, 1 tahun Rp12.570.000.\n- RPL: 3 bulan Rp3.450.000, 1 semester Rp5.980.000, 1 tahun Rp11.210.000.\n\nTotal pembayaran sudah memasukkan biaya tahap kuliah, pendaftaran Rp250.000, dan perlengkapan Rp500.000. DPP dan uang gedung mendapat diskon 100% pada skema ini."
-  },
-  {
-    "id": "biaya_akuntansi_2026",
-    "category": "biaya",
-    "keywords": [
-      "biaya",
-      "uang kuliah",
-      "spp",
-      "ukt",
-      "bayar",
-      "cicilan",
-      "3 bulan",
-      "1 semester",
-      "1 tahun",
-      "pmb 2026",
-      "ta 2026 2027",
-      "akuntansi",
-      "s1 akuntansi",
-      "biaya akuntansi",
-      "kelas sore akuntansi"
-    ],
-    "title": "Biaya S1 Akuntansi UCIC TA 2026/2027",
-    "content": "Biaya S1 Akuntansi UCIC TA 2026/2027 tersedia dalam 3 opsi pembayaran: bayar 3 bulan, bayar 1 semester, dan bayar 1 tahun.\n\nSkema Early Bird standar:\n- Reguler: 3 bulan Rp2.535.000, 1 semester Rp4.150.000, 1 tahun Rp7.550.000.\n- Kelas Sore: 3 bulan Rp2.685.000, 1 semester Rp4.450.000, 1 tahun Rp8.150.000.\n\nSkema Early Bird 55%:\n- Reguler: 3 bulan Rp3.555.000, 1 semester Rp6.190.000, 1 tahun Rp11.630.000.\n- Kelas Sore: 3 bulan Rp3.790.000, 1 semester Rp6.660.000, 1 tahun Rp12.570.000.\n\nTotal pembayaran sudah memasukkan biaya tahap kuliah, pendaftaran Rp250.000, dan perlengkapan Rp500.000. DPP dan uang gedung mendapat diskon 100% pada skema ini."
-  },
-  {
-    "id": "biaya_bisnis_digital_2026",
-    "category": "biaya",
-    "keywords": [
-      "biaya",
-      "uang kuliah",
-      "spp",
-      "ukt",
-      "bayar",
-      "cicilan",
-      "3 bulan",
-      "1 semester",
-      "1 tahun",
-      "pmb 2026",
-      "ta 2026 2027",
-      "bisnis digital",
-      "bisdig",
-      "bisdi",
-      "biaya bisnis digital",
-      "kelas sore bisnis digital"
-    ],
-    "title": "Biaya S1 Bisnis Digital UCIC TA 2026/2027",
-    "content": "Biaya S1 Bisnis Digital UCIC TA 2026/2027 tersedia dalam 3 opsi pembayaran: bayar 3 bulan, bayar 1 semester, dan bayar 1 tahun.\n\nSkema Early Bird standar:\n- Reguler: 3 bulan Rp2.040.000, 1 semester Rp3.160.000, 1 tahun Rp5.570.000.\n- Kelas Sore: 3 bulan Rp2.190.000, 1 semester Rp3.460.000, 1 tahun Rp6.170.000.\n\nSkema Early Bird 55%:\n- Reguler: 3 bulan Rp2.775.000, 1 semester Rp4.630.000, 1 tahun Rp8.510.000.\n- Kelas Sore: 3 bulan Rp3.015.000, 1 semester Rp5.110.000, 1 tahun Rp9.470.000.\n\nTotal pembayaran sudah memasukkan biaya tahap kuliah, pendaftaran Rp250.000, dan perlengkapan Rp500.000. DPP dan uang gedung mendapat diskon 100% pada skema ini."
-  },
-  {
-    "id": "biaya_pkor_2026",
-    "category": "biaya",
-    "keywords": [
-      "biaya",
-      "uang kuliah",
-      "spp",
-      "ukt",
-      "bayar",
-      "cicilan",
-      "3 bulan",
-      "1 semester",
-      "1 tahun",
-      "pmb 2026",
-      "ta 2026 2027",
-      "pkor",
-      "pko",
-      "pikor",
-      "pendidikan kepelatihan olahraga",
-      "biaya pkor",
-      "biaya pko",
-      "biaya olahraga"
-    ],
-    "title": "Biaya S1 Pendidikan Kepelatihan Olahraga UCIC TA 2026/2027",
-    "content": "Biaya S1 Pendidikan Kepelatihan Olahraga UCIC TA 2026/2027 tersedia dalam 3 opsi pembayaran: bayar 3 bulan, bayar 1 semester, dan bayar 1 tahun.\n\nSkema Early Bird standar:\n- Reguler: 3 bulan Rp2.040.000, 1 semester Rp3.160.000, 1 tahun Rp5.570.000.\n\nSkema Early Bird 55%:\n- Reguler: 3 bulan Rp2.775.000, 1 semester Rp4.630.000, 1 tahun Rp8.510.000.\n\nTotal pembayaran sudah memasukkan biaya tahap kuliah, pendaftaran Rp250.000, dan perlengkapan Rp500.000. DPP dan uang gedung mendapat diskon 100% pada skema ini."
-  },
-  {
-    "id": "biaya_d3_manajemen_bisnis_2026",
-    "category": "biaya",
-    "keywords": [
-      "biaya",
-      "uang kuliah",
-      "spp",
-      "ukt",
-      "bayar",
-      "cicilan",
-      "3 bulan",
-      "1 semester",
-      "1 tahun",
-      "pmb 2026",
-      "ta 2026 2027",
-      "d3 manajemen bisnis",
-      "d3 mb",
-      "biaya d3 manajemen bisnis",
-      "biaya manajemen bisnis"
-    ],
-    "title": "Biaya D3 Manajemen Bisnis UCIC TA 2026/2027",
-    "content": "Biaya D3 Manajemen Bisnis UCIC TA 2026/2027 tersedia dalam 3 opsi pembayaran: bayar 3 bulan, bayar 1 semester, dan bayar 1 tahun.\n\nSkema Early Bird standar:\n- Reguler: 3 bulan Rp1.845.000, 1 semester Rp2.770.000, 1 tahun Rp4.790.000.\n\nSkema Early Bird 55%:\n- Reguler: 3 bulan Rp2.470.000, 1 semester Rp4.020.000, 1 tahun Rp7.290.000.\n\nTotal pembayaran sudah memasukkan biaya tahap kuliah, pendaftaran Rp250.000, dan perlengkapan Rp500.000. DPP dan uang gedung mendapat diskon 100% pada skema ini."
-  },
-  {
-    "id": "biaya_d3_manajemen_informatika_2026",
-    "category": "biaya",
-    "keywords": [
-      "biaya",
-      "uang kuliah",
-      "spp",
-      "ukt",
-      "bayar",
-      "cicilan",
-      "3 bulan",
-      "1 semester",
-      "1 tahun",
-      "pmb 2026",
-      "ta 2026 2027",
-      "d3 manajemen informatika",
-      "d3 mi",
-      "manajemen informatika",
-      "biaya d3 mi",
-      "biaya manajemen informatika",
-      "kelas sore d3 mi"
-    ],
-    "title": "Biaya D3 Manajemen Informatika UCIC TA 2026/2027",
-    "content": "Biaya D3 Manajemen Informatika UCIC TA 2026/2027 tersedia dalam 3 opsi pembayaran: bayar 3 bulan, bayar 1 semester, dan bayar 1 tahun.\n\nSkema Early Bird standar:\n- Reguler: 3 bulan Rp1.845.000, 1 semester Rp2.770.000, 1 tahun Rp4.790.000.\n- Kelas Sore: 3 bulan Rp1.995.000, 1 semester Rp3.070.000, 1 tahun Rp5.390.000.\n\nSkema Early Bird 55%:\n- Reguler: 3 bulan Rp2.470.000, 1 semester Rp4.020.000, 1 tahun Rp7.290.000.\n- Kelas Sore: 3 bulan Rp2.710.000, 1 semester Rp4.500.000, 1 tahun Rp8.250.000.\n\nTotal pembayaran sudah memasukkan biaya tahap kuliah, pendaftaran Rp250.000, dan perlengkapan Rp500.000. DPP dan uang gedung mendapat diskon 100% pada skema ini."
-  },
-  {
     "id": "ukm_kegiatan_ekskul",
     "category": "kegiatan",
     "keywords": [
@@ -1589,7 +1257,7 @@
       "cicilan kuliah"
     ],
     "title": "Kalau Bayar Kuliah atau Daftar, Bisa Lewat Mana?",
-    "content": "Pembayaran di UCIC bisa melalui transfer bank BCA, Mandiri, BNI, dan BRI, Virtual Account Midtrans, e-wallet seperti OVO, GoPay, dan DANA, atau langsung ke kampus. Biaya pendaftaran TA 2026/2027 adalah Rp250.000 dan biaya perlengkapan Rp500.000. Untuk pembayaran kuliah tersedia pilihan bayar 3 bulan, bayar 1 semester, atau bayar 1 tahun. Nominal totalnya berbeda sesuai program studi, kelas reguler, kelas sore, atau RPL."
+    "content": "Pembayaran pendaftaran dan kuliah UCIC dapat dilakukan melalui transfer bank (BCA, Mandiri, BNI, BRI), Virtual Account Midtrans, e-wallet (OVO, GoPay, DANA), atau pembayaran langsung di kampus. Untuk mengetahui rincian nominal tagihan terbaru, hubungi Customer Service PMB UCIC di WhatsApp 0812 1670 0519 atau cek https://pmb.cic.ac.id/."
   },
   {
     "id": "faq_awam_kelas_pekerja",
@@ -2070,7 +1738,7 @@
       "kepala perpustakaan"
     ],
     "title": "Profil Pimpinan UCIC dalam Pedoman Akademik 2020",
-    "content": "Pedoman Akademik 2020 mencatat beberapa pimpinan UCIC: Ketua Yayasan Catur Insan Cendekia Magdalena Amperani; Rektor Dr. Chandra Lukita, MM; Warek II Bidang Keuangan Aditya Kurniawan Chandra, B.Com (Fin&Acc). M.M; Ketua Badan Pengendalian Mutu Sudadi Pranata, SE., M.Si; Dekan FEB Ingrid Panjaitan, SE., M.Sc., Ak., CA; Kaprodi Akuntansi Dewi Anggun Puspitarini, SE., M.Ak; Kaprodi Manajemen Isti Riana Dewi, SE., MM; Kaprodi Manajemen Bisnis Sitta Nur Hajjiah, S.Ab., M.Si; Dekan Fakultas Teknologi dan Informatika Marsani Asfi., M.Si; Kaprodi Teknik Informatika Kusnadi., M.Kom; Kaprodi Sistem Informasi Rifqi Fahruddin, M.Kom; Kaprodi DKV Ine Rahmawati, M.Sn; Ketua Program Manajemen Informatika Chairun Naas, M.Kom; Ketua Program Studi Komputer Akuntansi Suwandi, SE., MM; Kepala Pusdatin Muh. Hatta, M.Kom; Kepala Bidang Kemahasiswaan Amroni, SE., MM; Ketua LPPM Lena Magdalena, M.MSI; Kepala BAAK Febryan Ervan, S.Kom; Kepala HRD dan GA Kristian Cahyo Kurnia, S.Psi; Kepala Perpustakaan Muthia Fariza, M.M."
+    "content": "Pedoman Akademik 2020 mencatat beberapa pimpinan UCIC: Ketua Yayasan Catur Insan Cendekia Magdalena Amperani; Rektor Dr. Chandra Lukita, MM; Warek II Bidang Keuangan Aditya Kurniawan Chandra, B.Com (Fin&Acc). M.M; Ketua Badan Pengendalian Mutu Sudadi Pranata, SE., M.Si; Dekan FEB Ingrid Panjaitan, SE., M.Sc., Ak., CA; Kaprodi Akuntansi Dewi Anggun Puspitarini, SE., M.Ak; Kaprodi Manajemen Isti Riana Dewi, SE., MM; Kaprodi Manajemen Bisnis Sitta Nur Hajjiah, S.Ab., M.Si; Dekan Fakultas Teknologi dan Informatika Marsani Asfi., M.Si; Kaprodi Sistem Informasi Rifqi Fahruddin, M.Kom; Kaprodi DKV Ine Rahmawati, M.Sn; Ketua Program Manajemen Informatika Chairun Naas, M.Kom; Ketua Program Studi Komputer Akuntansi Suwandi, SE., MM; Kepala Pusdatin Muh. Hatta, M.Kom; Kepala Bidang Kemahasiswaan Amroni, SE., MM; Ketua LPPM Lena Magdalena, M.MSI; Kepala BAAK Febryan Ervan, S.Kom; Kepala HRD dan GA Kristian Cahyo Kurnia, S.Psi; Kepala Perpustakaan Muthia Fariza, M.M."
   },
   {
     "id": "pedoman_pmb_layanan_jam",
@@ -2539,34 +2207,6 @@
     "content": "Metode pembayaran yang tersedia di UCIC:\n- Transfer bank: BCA, Mandiri, BNI, BRI.\n- Virtual Account Midtrans.\n- E-wallet: OVO, GoPay, DANA.\n- Pembayaran langsung ke kampus.\n\nAlur verifikasi pembayaran:\n1. Login ke sistem registrasi PMB.\n2. Pilih menu pembayaran dan lihat nominal tagihan.\n3. Transfer/bayar sesuai metode yang dipilih.\n4. Kirim bukti pembayaran ke nomor WhatsApp PMB untuk verifikasi (jika pakai transfer rekening).\n5. Setelah diverifikasi admin PMB, status pembayaran berubah menjadi \"paid\"."
   },
   {
-    "id": "pmb_rincian_biaya_detail",
-    "category": "biaya",
-    "keywords": [
-      "biaya",
-      "uang kuliah",
-      "spp",
-      "ukt",
-      "bayar",
-      "cicilan",
-      "3 bulan",
-      "1 semester",
-      "1 tahun",
-      "pmb 2026",
-      "ta 2026 2027",
-      "rincian biaya",
-      "biaya per prodi",
-      "biaya per jurusan",
-      "biaya lengkap",
-      "biaya kelas sore",
-      "biaya reguler",
-      "biaya rpl",
-      "early bird",
-      "skema 55"
-    ],
-    "title": "Rincian Biaya Per Program Studi UCIC TA 2026/2027",
-    "content": "Rincian biaya UCIC TA 2026/2027 skema Early Bird standar:\n- S1 Teknik Informatika: 3 bulan Rp2.820.000, 1 semester Rp4.720.000, 1 tahun Rp8.690.000.\n- S1 Teknik Informatika (Kelas Sore): 3 bulan Rp2.970.000, 1 semester Rp5.020.000, 1 tahun Rp9.290.000.\n- S1 Sistem Informasi: 3 bulan Rp2.820.000, 1 semester Rp4.720.000, 1 tahun Rp8.690.000.\n- S1 Sistem Informasi (Kelas Sore): 3 bulan Rp2.970.000, 1 semester Rp5.020.000, 1 tahun Rp9.290.000.\n- S1 Desain Komunikasi Visual: 3 bulan Rp2.820.000, 1 semester Rp4.720.000, 1 tahun Rp8.690.000.\n- S1 Desain Komunikasi Visual (Kelas Sore): 3 bulan Rp2.970.000, 1 semester Rp5.020.000, 1 tahun Rp9.290.000.\n- S1 Manajemen: 3 bulan Rp2.535.000, 1 semester Rp4.150.000, 1 tahun Rp7.550.000.\n- S1 Manajemen (Kelas Sore): 3 bulan Rp2.685.000, 1 semester Rp4.450.000, 1 tahun Rp8.150.000.\n- S1 Manajemen (RPL): 3 bulan Rp2.850.000, 1 semester Rp4.780.000, 1 tahun Rp8.810.000.\n- S1 Akuntansi: 3 bulan Rp2.535.000, 1 semester Rp4.150.000, 1 tahun Rp7.550.000.\n- S1 Akuntansi (Kelas Sore): 3 bulan Rp2.685.000, 1 semester Rp4.450.000, 1 tahun Rp8.150.000.\n- S1 Pendidikan Kepelatihan Olahraga: 3 bulan Rp2.040.000, 1 semester Rp3.160.000, 1 tahun Rp5.570.000.\n- S1 Bisnis Digital: 3 bulan Rp2.040.000, 1 semester Rp3.160.000, 1 tahun Rp5.570.000.\n- S1 Bisnis Digital (Kelas Sore): 3 bulan Rp2.190.000, 1 semester Rp3.460.000, 1 tahun Rp6.170.000.\n- D3 Manajemen Bisnis: 3 bulan Rp1.845.000, 1 semester Rp2.770.000, 1 tahun Rp4.790.000.\n- D3 Manajemen Informatika: 3 bulan Rp1.845.000, 1 semester Rp2.770.000, 1 tahun Rp4.790.000.\n- D3 Manajemen Informatika (Kelas Sore): 3 bulan Rp1.995.000, 1 semester Rp3.070.000, 1 tahun Rp5.390.000.\n\nRincian biaya UCIC TA 2026/2027 skema Early Bird 55%:\n- S1 Teknik Informatika: 3 bulan Rp4.000.000, 1 semester Rp7.080.000, 1 tahun Rp13.410.000.\n- S1 Teknik Informatika (Kelas Sore): 3 bulan Rp4.240.000, 1 semester Rp7.560.000, 1 tahun Rp14.370.000.\n- S1 Sistem Informasi: 3 bulan Rp4.000.000, 1 semester Rp7.080.000, 1 tahun Rp13.410.000.\n- S1 Sistem Informasi (Kelas Sore): 3 bulan Rp4.240.000, 1 semester Rp7.560.000, 1 tahun Rp14.370.000.\n- S1 Desain Komunikasi Visual: 3 bulan Rp4.000.000, 1 semester Rp7.080.000, 1 tahun Rp13.410.000.\n- S1 Desain Komunikasi Visual (Kelas Sore): 3 bulan Rp4.240.000, 1 semester Rp7.560.000, 1 tahun Rp14.370.000.\n- S1 Manajemen: 3 bulan Rp3.555.000, 1 semester Rp6.190.000, 1 tahun Rp11.630.000.\n- S1 Manajemen (Kelas Sore): 3 bulan Rp3.790.000, 1 semester Rp6.660.000, 1 tahun Rp12.570.000.\n- S1 Manajemen (RPL): 3 bulan Rp3.450.000, 1 semester Rp5.980.000, 1 tahun Rp11.210.000.\n- S1 Akuntansi: 3 bulan Rp3.555.000, 1 semester Rp6.190.000, 1 tahun Rp11.630.000.\n- S1 Akuntansi (Kelas Sore): 3 bulan Rp3.790.000, 1 semester Rp6.660.000, 1 tahun Rp12.570.000.\n- S1 Pendidikan Kepelatihan Olahraga: 3 bulan Rp2.775.000, 1 semester Rp4.630.000, 1 tahun Rp8.510.000.\n- S1 Bisnis Digital: 3 bulan Rp2.775.000, 1 semester Rp4.630.000, 1 tahun Rp8.510.000.\n- S1 Bisnis Digital (Kelas Sore): 3 bulan Rp3.015.000, 1 semester Rp5.110.000, 1 tahun Rp9.470.000.\n- D3 Manajemen Bisnis: 3 bulan Rp2.470.000, 1 semester Rp4.020.000, 1 tahun Rp7.290.000.\n- D3 Manajemen Informatika: 3 bulan Rp2.470.000, 1 semester Rp4.020.000, 1 tahun Rp7.290.000.\n- D3 Manajemen Informatika (Kelas Sore): 3 bulan Rp2.710.000, 1 semester Rp4.500.000, 1 tahun Rp8.250.000.\n\nNominal di atas adalah total pembayaran awal sesuai opsi 3 bulan, 1 semester, atau 1 tahun."
-  },
-  {
     "id": "prospek_kerja_per_prodi_cs",
     "category": "karir",
     "keywords": [
@@ -2677,7 +2317,7 @@
       "ucic bagus"
     ],
     "title": "Keunggulan / Alasan Memilih UCIC",
-    "content": "Keunggulan Universitas Catur Insan Cendekia (UCIC):\n1. Berbasis Teknologi - kurikulum dan fasilitas terintegrasi dengan teknologi terkini, termasuk Artificial Intelligence (AI).\n2. Biaya Terjangkau - tersedia skema cicilan (3 bulan, 1 semester, 1 tahun) serta diskon/promo tertentu.\n3. Career Ready System - kurikulum disusun mengikuti kebutuhan industri dengan proyek nyata, studi kasus, dan program magang/MBKM.\n4. Dosen yang Kompeten - dosen praktisi dan akademisi berpengalaman di bidangnya.\n5. Lokasi Strategis - berada di pusat Kota Cirebon, mudah diakses kendaraan umum maupun pribadi.\n6. Belajar Mini Class Gratis - tersedia program belajar singkat gratis sebagai pengenalan sebelum kuliah.\n7. Fleksibel - tersedia kelas pagi, sore/malam (karyawan), dan RPL bagi yang sudah bekerja, dengan sistem perkuliahan hybrid (tatap muka dan daring).\n8. Peluang kerja jelas - program magang, kerja sama industri, dan Career Development Center (CDC) mendukung kesiapan karier lulusan."
+    "content": "Keunggulan Universitas Catur Insan Cendekia (UCIC):\n1. Berbasis Teknologi - kurikulum dan fasilitas terintegrasi dengan teknologi terkini, termasuk Artificial Intelligence (AI).\n2. Beasiswa & Skema Fleksibel - tersedia program beasiswa (beasiswa prestasi dan beasiswa rektor); rincian biaya kuliah terbaru dapat dikonsultasikan ke Customer Service PMB UCIC.\n3. Career Ready System - kurikulum disusun mengikuti kebutuhan industri dengan proyek nyata, studi kasus, dan program magang/MBKM.\n4. Dosen yang Kompeten - dosen praktisi dan akademisi berpengalaman di bidangnya.\n5. Lokasi Strategis - berada di pusat Kota Cirebon, mudah diakses kendaraan umum maupun pribadi.\n6. Belajar Mini Class Gratis - tersedia program belajar singkat gratis sebagai pengenalan sebelum kuliah.\n7. Fleksibel - tersedia kelas pagi, sore/malam (karyawan), dan RPL bagi yang sudah bekerja, dengan sistem perkuliahan hybrid (tatap muka dan daring).\n8. Peluang kerja jelas - program magang, kerja sama industri, dan Career Development Center (CDC) mendukung kesiapan karier lulusan."
   },
   {
     "id": "fakultas_prodi_ucic",
@@ -2738,10 +2378,15 @@
       "pascasarjana",
       "mm",
       "kuliah s2",
-      "program magister"
+      "program magister",
+      "fakultas pascasarjana",
+      "gelar m.m.",
+      "studi s2",
+      "pascasarjana ucic",
+      "magister manajemen ucic"
     ],
     "title": "S2 Manajemen / Magister Manajemen (Fakultas Pascasarjana)",
-    "content": "Magister Manajemen UCIC memiliki keunggulan pada kurikulum berbasis Artificial Intelligence (AI), entrepreneurship, dan leadership untuk menghadapi transformasi bisnis digital. Pembelajaran dilakukan secara aplikatif melalui proyek nyata dan studi kasus industri, dengan sistem perkuliahan hybrid yang fleksibel bagi profesional aktif. Mahasiswa juga berkesempatan mengikuti publikasi ilmiah dan konferensi internasional, serta memilih konsentrasi sesuai kebutuhan karier.\n\nProspek Karir: Strategic Leader/CEO, Corporate Strategy Manager, Business Development Director, Strategic Advisor, Entrepreneur/Startup Founder, Business Development Specialist, SME(s) Consultant, Technopreneur, Digital Business Strategist, Digital Market Analyst, Digital Management Consultant, Digital Business Analyst.\n\nMata Kuliah Unggulan: AI for Business Decision, Digital Marketing Strategy & Innovation, Strategic & Adaptive Leadership, Business Model Innovation, E-Commerce Strategy & Operations, Global Business Strategy, Business Practice Project, Mature Leadership in Digital Era, Business Intelligence, Digital Transformation Frameworks, Digital Supply Chain Management, SME(s) Management & Sustainability, Academic Writing & Publication, International Conference.\n\nKonsentrasi pilihan: Strategic Management & Leadership, Entrepreneurship & Business Development, Digital Transformation & Management Innovation."
+    "content": "Magister Manajemen UCIC memiliki keunggulan pada kurikulum berbasis Artificial Intelligence (AI), entrepreneurship, dan leadership untuk menghadapi transformasi bisnis digital. Pembelajaran dilakukan secara aplikatif melalui proyek nyata dan studi kasus industri, dengan sistem perkuliahan hybrid yang fleksibel bagi profesional aktif. Mahasiswa juga berkesempatan mengikuti publikasi ilmiah dan konferensi internasional, serta memilih konsentrasi sesuai kebutuhan karier.\n\nProspek Karir: Strategic Leader/CEO, Corporate Strategy Manager, Business Development Director, Strategic Advisor, Entrepreneur/Startup Founder, Business Development Specialist, SME(s) Consultant, Technopreneur, Digital Business Strategist, Digital Market Analyst, Digital Management Consultant, Digital Business Analyst.\n\nMata Kuliah Unggulan: AI for Business Decision, Digital Marketing Strategy & Innovation, Strategic & Adaptive Leadership, Business Model Innovation, E-Commerce Strategy & Operations, Global Business Strategy, Business Practice Project, Mature Leadership in Digital Era, Business Intelligence, Digital Transformation Frameworks, Digital Supply Chain Management, SME(s) Management & Sustainability, Academic Writing & Publication, International Conference.\n\nKonsentrasi pilihan: Strategic Management & Leadership, Entrepreneurship & Business Development, Digital Transformation & Management Innovation.\n\nProgram Studi S2 Magister Manajemen berada di bawah Fakultas Pascasarjana UCIC (Direktur Pascasarjana: Sudadi Pranata, M.Si.). Informasi resmi: https://www.cic.ac.id/prodi/magister-manajemen."
   },
   {
     "id": "kurikulum_pko",
@@ -2788,7 +2433,7 @@
       "dosen fakultas teknologi informasi ti"
     ],
     "title": "Dosen Tetap Program Studi Teknik Informatika (TI)",
-    "content": "Dosen tetap Program Studi Teknik Informatika UCIC: Marsani Asfi, S.Si., M.Si.; Muhammad Hatta, S.Kom., M.Kom.; Hilman Lesmana, S.Kom., M.SF.; Kusnadi, S.Kom., M.Kom.; Petrus Sokibi Sukanto, S.Kom., M.Kom.; Ridho Taufiq Subagio, S.T., M.Kom.; Rinaldi Adam, S.T., M.Comp.; dr. Thomas Adhi Nugroho C., S.Kom., M.Kom.; Arif Nursetyo, S.Kom., M.Kom.; Victor Asih, S.Si., M.T.; Verina Tita Nabila, S.Si., M.Kom."
+    "content": "Dosen tetap Program Studi S1 Teknik Informatika UCIC (data portal resmi cic.ac.id/prodi/informatika): Ridho Taufiq Subagio, S.T., M.Kom. (Ketua Program Studi); Marsani Asfi, S.Si., M.Si. (Lektor); Petrus Sokibi Sukanto, S.Kom., M.Kom. (Lektor); Muhammad Hatta, S.Kom., M.Kom. (Lektor); Victor Asih, S.Si., M.T. (Asisten Ahli); Arif Nursetyo, S.Kom., M.Kom. (Asisten Ahli); Rinaldi Adam, S.T., M.Comp. (Asisten Ahli); Hilman Lesmana, S.Kom., M.SF.; Verina Tita Nabila, S.Si., M.Kom.; dr. Thomas Adhi Nugroho Chaidir, S.Kom., M.Kom."
   },
   {
     "id": "dosen_si",
@@ -2878,7 +2523,7 @@
       "pengajar s2"
     ],
     "title": "Dosen Tetap Program Studi Magister Manajemen (MM/S2)",
-    "content": "Dosen tetap Program Studi Magister Manajemen UCIC: Assoc. Prof. Dr. Chandra Lukita, S.E., M.M., M.T.I. (Rektor UCIC); Dr. Muhammad Fadheel Djamaly, B.IAM., M.Sc.; Dr. Dian Ismawarni, S.T., M.M.; Dr. Jeammy Nolen, S.T., M.M."
+    "content": "Dosen tetap Program Studi S2 Magister Manajemen (Fakultas Pascasarjana UCIC, portal cic.ac.id): Assoc. Prof. Dr. Chandra Lukita, S.E., M.M., M.T.I. (Rektor UCIC); Dr. Muhammad Fadheel Djamaly, B.IAM., M.Sc.; Dr. Jeammy Nolen, S.T., M.M.; Dr. Dian Ismawarni, S.T., M.M. Direktur Pascasarjana: Sudadi Pranata, M.Si."
   },
   {
     "id": "layanan_karir_alumni",
@@ -3058,29 +2703,30 @@
       "tarif",
       "uang",
       "bayaran",
-      "cicil",
       "uang masuk",
       "biaya kuliah",
       "biaya pmb",
       "biaya per prodi",
       "biaya ti",
+      "biaya teknik informatika",
       "biaya si",
+      "biaya sistem informasi",
       "biaya dkv",
       "biaya manajemen",
       "biaya akuntansi",
       "biaya bisnis digital",
+      "biaya pko",
       "biaya pkor",
+      "biaya pendidikan matematika",
       "biaya d3 mb",
       "biaya d3 mi",
-      "biaya kelas sore",
-      "biaya reguler",
-      "biaya rpl",
-      "early bird",
+      "biaya magister manajemen",
+      "biaya s2",
       "berapa biaya kuliah",
       "mahal gak"
     ],
     "title": "Informasi Biaya Kuliah UCIC",
-    "content": "Biaya kuliah UCIC berbeda-beda tergantung program studi, jenis kelas (reguler/kelas sore/RPL), dan skema pembayaran yang dipilih. UCIC menyediakan opsi pembayaran bertahap (3 bulan, 1 semester, atau 1 tahun) dengan potongan tertentu untuk pembayaran semester/tahunan, serta promo periodik seperti skema Early Bird.\n\nKarena nominal biaya dapat berubah sewaktu-waktu (menyesuaikan gelombang pendaftaran, promo, dan tahun ajaran berjalan), jangan menyebutkan angka pasti. Untuk info biaya kuliah yang paling akurat dan terkini, arahkan calon mahasiswa ke:\n- Website resmi PMB: https://pmb.cic.ac.id/\n- WhatsApp Admin PMB: 0812 1670 0519\n\nKomponen biaya yang biasanya berlaku: biaya pendaftaran, biaya perlengkapan, DPP (Dana Pengembangan Pendidikan), dan uang gedung, dengan kemungkinan diskon/promo tertentu - detailnya mengikuti kebijakan PMB tahun berjalan."
+    "content": "Rincian nominal biaya kuliah UCIC berbeda-beda tergantung program studi (termasuk Teknik Informatika, Sistem Informasi, DKV, Manajemen, Akuntansi, Bisnis Digital, PKO, Pendidikan Matematika, D3, maupun S2 Magister Manajemen), jenis kelas (reguler, kelas sore/karyawan, atau RPL), gelombang pendaftaran, serta program beasiswa/diskon yang sedang berlaku.\n\nUntuk menjaga keakuratan informasi nominal terbaru, silakan tanyakan langsung kepada Customer Service / Admin PMB UCIC:\n- WhatsApp Customer Service PMB: 0812 1670 0519\n- Telepon Kampus: (0231) 200418 atau Info PMB 0895-1231-4188\n- Portal resmi PMB: https://pmb.cic.ac.id/ atau https://pmb.cic.ac.id/biaya\n\nSELA tidak menampilkan tabel nominal biaya per jurusan secara statis karena skema biaya dan promo gelombang PMB terus diperbarui oleh Customer Service PMB UCIC."
   },
   {
     "id": "fasilitas_kampus_1",
@@ -3421,5 +3067,349 @@
     ],
     "title": "FAQ Alumni UCIC",
     "content": "Q: Apakah alumni bisa mengakses informasi lowongan kerja? A: Ya, melalui CDC kampus atau grup alumni resmi.\nQ: Lulusan UCIC kerja di mana saja? A: Di berbagai bidang dan industri seperti perusahaan swasta, instansi pemerintah, startup, perbankan, pendidikan, hingga wirausaha, menyesuaikan program studi masing-masing.\nQ: Ada program magang resmi? A: Ya, UCIC menyediakan program magang bagi mahasiswa melalui kerja sama dengan berbagai perusahaan dan instansi.\nQ: Kerja sama industri dengan perusahaan apa saja? A: UCIC menjalin kerja sama dengan berbagai perusahaan dan instansi di sektor relevan seperti industri, perbankan, teknologi, dan pendidikan."
+  },
+  {
+    "id": "struktur_organisasi_terkini",
+    "category": "profil",
+    "keywords": [
+      "struktur organisasi",
+      "pimpinan ucic",
+      "wakil rektor",
+      "warek",
+      "dekan",
+      "kaprodi",
+      "direktur pascasarjana",
+      "lppm",
+      "bpm",
+      "kemahasiswaan",
+      "pusdatin",
+      "pejabat ucic"
+    ],
+    "title": "Struktur Organisasi & Pimpinan UCIC Terkini (Portal Resmi cic.ac.id)",
+    "content": "Berdasarkan halaman resmi Struktur Organisasi Universitas Catur Insan Cendekia (https://www.cic.ac.id/informasi/struktur-organisasi):\n- Rektor: Assoc. Prof. Dr. Chandra Lukita, S.E., M.M., M.TI.\n- Wakil Rektor: Stefanny Christina Chandra, B.A. (Hons), MClinPsych.\n- Dekan: Marsani Asfi, M.Si.\n- Direktur Pascasarjana: Sudadi Pranata, M.Si.\n- Kepala Sekretariat Rektorat: Sudadi Pranata, M.Si.\n- Kepala Biro Penjaminan Mutu (BPM): Mohammad Umar Fakhrudin, M.Pd.\n- Kepala LPPM: Rifqi Fahrudin, M.Kom.\n- Kepala Biro Kemahasiswaan: Chiang Yulius Darmawan, M.Psi.\n- Kepala Pusat Data dan Informasi (Pusdatin): Unang Solihin, M.Kom.\n- Kepala Biro Kerjasama Dalam Negeri: Feri Fauzi, M.M.\n- Kepala Biro Kerjasama Luar Negeri: Moh. Umar Fakhrudin, M.Pd.\n\nPimpinan Program Studi UCIC:\n- Ketua Program Studi Teknik Informatika: Ridho Taufiq S., M.Kom.\n- Ketua Program Studi Sistem Informasi: Lena Magdalena, M.MSI.\n- Ketua Program Studi Desain Komunikasi Visual: Ine Rachmawati, M.Sn.\n- Ketua Program Studi Manajemen: Sudadi Pranata, M.Si.\n- Ketua Program Studi Akuntansi: Safitri Akbari, M.Ak.\n- Ketua Program Studi Bisnis Digital: Rifqi Fahrudin, M.Kom.\n- Ketua Program Studi Manajemen Bisnis: Meuthia Fariza, M.M.\n- Ketua Program Studi Pendidikan Kepelatihan Olahraga: Amroni, M.M."
+  },
+  {
+    "id": "wikipedia_sejarah_filosofi_lambang",
+    "category": "profil",
+    "keywords": [
+      "filosofi lambang",
+      "logo ucic",
+      "arti lambang",
+      "perisai biru",
+      "mega mendung",
+      "udang",
+      "pena buku obor",
+      "sejarah pendirian",
+      "stmik cic",
+      "sk kemenristekdikti",
+      "952/kpt/i/2019",
+      "wikipedia ucic"
+    ],
+    "title": "Sejarah Resmi & Filosofi Lambang Universitas Catur Insan Cendekia (Wikipedia)",
+    "content": "Menurut catatan sejarah Universitas Catur Insan Cendekia (UCIC) pada Wikipedia dan portal cic.ac.id:\n- Cikal bakal UCIC dirintis oleh Yayasan Catur Insan Cendekia sebagai Sekolah Tinggi Manajemen Informatika dan Komputer (STMIK CIC) pada tahun 1999 (SK Mendiknas No. 123/D/0/1999; rintisan sejak 1997).\n- Perubahan bentuk menjadi Universitas Catur Insan Cendekia ditetapkan melalui penggabungan Akademi Perdagangan (AP) CIC dan STMIK CIC berdasarkan SK Menristekdikti Nomor 952/KPT/I/2019 tanggal 10 Oktober 2019 di Kota Cirebon, Jawa Barat.\n\nFilosofi Lambang / Logo Universitas CIC:\n1. Segi Empat Perisai Biru: menaungi dan melindungi sivitas akademika dengan kejujuran, kemapanan, keandalan, dan harmoni.\n2. Warna Emas: optimisme dan berpikir positif untuk menghasilkan insan cendekia kompeten serta berbudi luhur.\n3. Pena, Buku, dan Obor: semangat pantang menyerah melahirkan lulusan yang mandiri, profesional, dan berjiwa wirausaha.\n4. Udang dan Mega Mendung: simbol budaya khas Cirebon yang mengayomi dengan kesabaran, persatuan, dan persaudaraan."
+  },
+  {
+    "id": "pmb_keunggulan_teknologi_ai",
+    "category": "pendaftaran",
+    "keywords": [
+      "pmb",
+      "pmb 2027",
+      "pmb 2028",
+      "bootcamp ai",
+      "rtx 3060",
+      "lab gaming",
+      "rakit ai",
+      "mini class",
+      "early bird",
+      "diskon ukt",
+      "beasiswa rektor",
+      "tanya cs",
+      "pmb.cic.ac.id"
+    ],
+    "title": "PMB UCIC Kampus Teknologi AI, Bootcamp Bersertifikat & Lab RTX 3060",
+    "content": "Portal PMB resmi UCIC (https://pmb.cic.ac.id/) mengusung posisi sebagai Kampus Teknologi AI pertama di Cirebon.\nKeunggulan program yang ditawarkan bagi mahasiswa baru:\n- Kuliah sarjana/diploma terintegrasi dengan program Bootcamp AI bersertifikat industri.\n- Kurikulum terhubung dengan kecerdasan buatan (AI), IoT, Robotik, dan pemrograman.\n- Fasilitas Lab Gaming & Komputasi dengan PC RAM 32GB dan GPU NVIDIA RTX 3060.\n- Akses platform pembelajaran teknologi Rakit AI dan program pengenalan gratis Mini Class AI (https://miniclass.cic.ac.id).\n- Informasi gelombang Early Bird, beasiswa rektor/UKT (termasuk program potongan beasiswa sesuai periode berjalan), serta konsultasi biaya kuliah terbaru dilayani melalui Customer Service PMB UCIC (WhatsApp 0812 1670 0519, telepon (0231) 200418, atau https://pmb.cic.ac.id/register)."
+  },
+  {
+    "id": "simantu_spmi_akreditasi_resmi",
+    "category": "akreditasi",
+    "keywords": [
+      "simantu",
+      "spmi",
+      "penjaminan mutu",
+      "bpm",
+      "ppepp",
+      "ami",
+      "audit mutu internal",
+      "sk akreditasi",
+      "akreditasi ban-pt",
+      "lam-infokom",
+      "lamemba",
+      "nomor sk akreditasi",
+      "akreditasi institusi"
+    ],
+    "title": "SIMANTU (SPMI UCIC) & Data Resmi SK Akreditasi Institusi/Prodi",
+    "content": "SIMANTU (https://simantu.cic.ac.id/) adalah Sistem Penjaminan Mutu Internal (SPMI) UCIC yang dikelola oleh Badan Penjaminan Mutu (BPM) UCIC melalui siklus PPEPP (Penetapan, Pelaksanaan, Evaluasi, Pengendalian, Peningkatan) serta mencatat 158+ dokumen mutu dan Audit Mutu Internal berkala.\n\nData SK Akreditasi resmi yang tercatat di SIMANTU UCIC:\n- Akreditasi Institusi UCIC: SK No. 2836/SK/BAN-PT/Ak/PT/X/2025 (15 Oktober 2025 - 15 Oktober 2030).\n- Teknik Informatika: 2947/SK/BAN-PT/Ak-PPJ/S/V/2022 (proses asesmen lapangan re-akreditasi LAM-INFOKOM November 2026).\n- Sistem Informasi: 077/SK/LAM-INFOKOM/Ak/S/IV/2025 (9 April 2025 - 9 April 2030).\n- Manajemen Informatika (D3): 138/SK/LAM-INFOKOM/Ak/D3/VIII/2024 (12 Agustus 2024 - 12 Agustus 2029).\n- Komputerisasi Akuntansi (D3): 061/SK/LAM-INFOKOM/Ak/D3/XII/2022 (14 Desember 2022 - 14 Desember 2027).\n- Desain Komunikasi Visual (DKV): 5148/SK/BAN-PT/Ak.Ppj/S/VII/2024 (1 Agustus 2024 - 1 Agustus 2029).\n- Manajemen (S1): 1100/DE/A.5/AR.10/III/2024 (15 Maret 2024 - 15 Maret 2029).\n- Akuntansi (S1): 1197/DE/A.5/AR.10/V/2024 (3 Mei 2024 - 3 Mei 2029).\n- Manajemen Bisnis (D3): 2307/DE/A.5/AR.10/V/2025 (23 Mei 2025 - 23 Mei 2030)."
+  },
+  {
+    "id": "mycic_sidata_layanan_portal",
+    "category": "akademik",
+    "keywords": [
+      "mycic",
+      "myucic",
+      "portal mahasiswa",
+      "lms",
+      "e-learning",
+      "sidata",
+      "dokumen akreditasi",
+      "login mahasiswa",
+      "krs",
+      "khs"
+    ],
+    "title": "Portal Akademik MyUCIC (LMS Mahasiswa) dan SIDATA",
+    "content": "Dua portal sistem informasi inti di UCIC:\n1. MyUCIC / Portal Mahasiswa & E-Learning (https://my.cic.ac.id/portal/mahasiswa/):\n   Academic Information System V.2.0 milik Pusat Data & Informasi UCIC untuk mahasiswa aktif mengakses KRS, KHS, jadwal perkuliahan, materi e-learning, serta menu e-book/repository kampus (akses menggunakan username & password mahasiswa).\n2. SIDATA - Sistem Informasi Dokumen Akreditasi (https://sidata.cic.ac.id/login):\n   Platform terintegrasi internal UCIC untuk mengelola, memetakan, menyimpan, dan menelusuri dokumen serta bukti pelaksanaan SPMI (siklus PPEPP) berbasis peran dan unit kerja dalam mendukung akreditasi perguruan tinggi."
+  },
+  {
+    "id": "pustaka_ucic_opac_katalog",
+    "category": "fasilitas",
+    "keywords": [
+      "pustaka",
+      "perpustakaan",
+      "opac",
+      "katalog buku",
+      "daftar buku",
+      "buku tersedia",
+      "buku perpustakaan",
+      "buku di pustaka",
+      "jam perpustakaan",
+      "cari buku",
+      "referensi buku",
+      "slims",
+      "pustaka.cic.ac.id"
+    ],
+    "title": "Perpustakaan UCIC (pustaka.cic.ac.id) - Katalog OPAC 2.256+ Koleksi & Layanan",
+    "content": "Katalog daring Perpustakaan UCIC (SLiMS OPAC) beralamat di https://pustaka.cic.ac.id/ dan mencatat lebih dari 2.256 koleksi buku, skripsi, tugas akhir, jurnal, laporan PKL/magang, proyek, serta bahan referensi.\n\nInformasi & Jam Operasional Resmi (halaman Info Perpustakaan):\n- Alamat: Jl. Kesambi No. 202, Kota Cirebon, Jawa Barat 45135 | Telp: (0231) 200418 | Fax: (0231) 242112.\n- Senin - Jumat: 08.00 - 16.00 WIB (istirahat 12.00 - 13.00 WIB).\n- Sabtu: 08.00 - 14.00 WIB (istirahat 12.00 - 13.00 WIB).\n\nKategori Tipe Koleksi: Desain Komunikasi Visual, Komputerisasi Akuntansi/Akuntansi, Manajemen, Manajemen Bisnis, Manajemen Informatika, Sistem Informasi, Teknologi Informatika, Skripsi, Tugas Akhir, Laporan PKL/Magang, Proyek, Referensi, Umum.\nBidang Subjek Utama: Agama, Akuntansi Biaya/Keuangan/Teori, Algoritma & Struktur Data, Analisa & Desain Sistem Informasi, Auditing, Basis Data (Oracle/SQL), Bisnis & Wirausaha, Ekonomi, HTML/PHP/SQL, Internet & Jaringan, Java, Linux, Manajemen Keuangan, Marketing, Matematika/Kalkulasi/Statistik, Metode Penelitian, Multimedia & Desain, Perpajakan, RPL & Software Engineering."
+  },
+  {
+    "id": "pustaka_buku_ai_dan_it",
+    "category": "fasilitas",
+    "keywords": [
+      "buku it",
+      "buku ai",
+      "buku pemrograman",
+      "buku informatika",
+      "buku python",
+      "buku jaringan",
+      "buku basis data",
+      "buku komputer",
+      "buku pustaka",
+      "katalog buku",
+      "buku di perpustakaan"
+    ],
+    "title": "Katalog Buku Teknologi Informasi, AI, dan Pemrograman di Perpustakaan UCIC",
+    "content": "Contoh buku bidang Teknologi Informasi, AI, dan Pemrograman yang tersedia pada katalog https://pustaka.cic.ac.id/:\n- Panduan Praktis Claude, ChatGPT, Geminni (2026) - Dr. Chandra Lukita, S.E, M.M., M.TI\n- Pemrograman Oracle PL/ (2002) - Bernaridho  I. Hutabarat\n- jaringan wifi (2005) - Tri Kuntoro Priyambodo\n- Pemrograman menggunakan oracle developer (2003) - Oerang Technology\n- Data Preparation untuk Matchine Learning & Deep Learning (2025) - Rianto & Paulus Insap Santosa\n- PHP : (2004) - Steven Haryanto\n- Kecerdasan Buatan & IOT (2024) - Arif Rahman Hakim, S.Kom, Demi Adidrana, M. T.I, Dwina Satrinia, S.Kom\n- Generative Artificial Intelligence (2024) - Agung Triayudi, Ph.D.\n- eXplainable Artificial Intelligence menuju penerapan AI yang bertanggung jawab (2023) - Tuga Mauritsius, MS. PhD, Astari Retnowardhani, PhD\n- PHYTON: (2024) - I Gusti Ngurah Suryantara\n- Pengenalan Machine Learning dengan Phyton: (2020) - Dios Kurniawan, M.Sc\n- MANAJEMEN KONFIGURASI MIKROTIK DAN CISCO MENGGUNAKAN PYTHON DAN DJANGO (SMK NU KAPLONGAN) (2020) - RIDWANTO\n- DATA MINING ALGORITMA DAN IMPLEMENTASI DENGAN PEMROGRAMAN PHP (2019) - JOKO SUNTORO\n- Algoritma Data mining dan Pengujian (2015) - DICKY NOFRIANSYAH, Gunadi Widi Nurcahyo\n- Perancangan Sistem Informasi Penjadwalan Sidang Tilang Menggunakan Algoritma First Come First Served Pada Kejaksaan Negeri Sumber (2016) - Muhamad Ridwan Fahrul Fauzi\n- RANCANG BANGUN APLIKASI UJIAN SEMESTER ONLINE MENGGUNAKAN ALGORITMA FISHER YATES SHUFFLE BERBASIS ANDROID (STUDI KASUS : (2019) - ANDI SAPUTRA\n- IMPLEMENTASI ALGORITMA VIGENERE CIPHER PADA PENYIMPANAN DATA DAN INFORMASI (STUDI KASUS : (2017) - MUTHMAINNAH ROBIATUL ADAWIYAH\n- APLIKASI PENYEWAAN LAPANGAN FUTSAL BERBASIS ANDROID PADA TANJUNG FUTSAL DENGAN MENGGUNAKAN ALGORITMA FIRST COME FIRST SERVED (2016) - DEDI ALVIYANTO\n- PENGEMBANGAN APLIKASI PENCARIAN UNSUR KIMIA BERBASIS ANDROID MENGGUNAKAN ALGORITMA PENCARIAN BERUNTUN (SEQUENTIAL SEARCH) (2016) - IHIN MUSLIHIN\n- IMPLEMENTASI ALGORITMA BLOWFISH DAN VIGENERE CHIPER PADA APLIKASI SMS BERBASIS ANDROID (2016) - NANANG SANJAYA\n- ANALISA ALGORITMA PROOPOSIONAL INTEGRAL DERIVATIF DAN ALGORITMA PATH PLANNING PADA ROBOT LINE FOLLOWER (2015) - MOKHAMAD ARIPIN\n- IMPLEMENTASI ALGORITMA CAESAR CHIPER UNTUK KEAMANAN DATA SMARTPHONE ANDROID (2014) - VITO HABIANTAMA WINANDA\n- APLIKASI STAGENOGRAFI UNTUK PENYEMBUNYIAN DATA KE DALAM CITRA DIGITAL DENGAN KOMBINASI METODE LEAST SIGNIFICANT BIT (LSB) DAN ALGORITMA VIGENERE CHIPER (2014) - DIDING DARISMAN\n- IMPLEMENTASI ALGORITMA VIGENERE CHIPER UNTUK APLIKASI SMS PADA PONSEL BERBASAI ANDROID (2014) - MARTHA KARTIKA SETYARAMADHANY\n- APLIKASI PENGATURAN PARKIR MOBIL MENGGUNAKAN ALGORITMA A STAR DI YOGYA GRAND CIREBON (2012) - JUNIARTA WISMU AJIE\n- IMPLEMENTASI UJIAN SEKOLAH ONLINE MRNGGUNAKAN ALGORITMA FISHER YATES UNTUK MENGACAK SOAL (2018) - EKA NURWASILAH, IBNU RAKHMATULLAH\n- PENERAPAN ALGORITMA KRIPTOGRAFI AES 128 UNTUK KEAMANAN DATA PRESENSI PADA REST API (STUDI KASUS : (2021) - ARIE ARBIANSYAH\n- SISTEM PAKAR DIAGNOSA PENYAKIT KESEHATAN MENTAL MENGGUNAKAN ALGORITMA DEMPSTER SHAFER (STUDI KASUS : (2022) - MOCHAMAD IQBAL PRATAMA"
+  },
+  {
+    "id": "pustaka_buku_manajemen_akuntansi",
+    "category": "fasilitas",
+    "keywords": [
+      "buku manajemen",
+      "buku akuntansi",
+      "buku bisnis",
+      "buku keuangan",
+      "buku ekonomi",
+      "buku pemasaran",
+      "buku pajak",
+      "buku audit",
+      "buku pustaka",
+      "buku di perpustakaan"
+    ],
+    "title": "Katalog Buku Manajemen, Bisnis, Ekonomi, dan Akuntansi di Perpustakaan UCIC",
+    "content": "Contoh buku bidang Manajemen, Bisnis, & Ekonomi di https://pustaka.cic.ac.id/:\n- Praktikal Untuk Berwirausaha Pemula dan Strategi Branding Produk (2024) - Rito Cipta Sigitta Hariyono, M.Kom\n- Analisis dan Perancangan Sistem Manajemen Persediaan Bahan Baku Menggunakan Metode Economic Order Quantity (EQQ) Berbasis Web (2019) - Penulis tercatat di OPAC\n- Manajemen Perbankan (2004) - Kasmir, SE., MM\n- Manajemen Sumber Daya Manusia (2024) - Alexander Hery, S.E., M.Si.\n- EKONOMI MANAJERIAL (2004) - Yoopi Abimanyu, Ph.D\n- Manajemen koperasi simpan pinjam : (2014) - Ahmad Subagyo\n- Manajemen Operasi (2011) - Maria Pampa Kumalaningrum\n- Sistem Informasi Manajemen : (2017) - Kenneth C. Laudon\n- Kewirausahaan : (2015) - Prof. Dr. Mas'ud Machfoedz, M.B.A. dan Mahmud Machfoedz\n- Manajemen Operasi & Produksi Modern (Jilid 1: (1996) - Elwood S. Buffa Rakesh K.Sarin\n- Motivation Games Untuk Pelatihan Manajemen (2006) - Adi Soenarno\n- Manajemen Strategi (2016) - Prof. Dr. Hj. Sedarmayanti, M.Pd., APU.\n- Manajemen Strategis (2005) - J. Dvid Hunger, Thomas L. Wheelen\n- BUKU AJAR: (2025) - Taufan Huneman MH, MT.h, Sudadi Pranata, S.E., M.Si.\n\nContoh buku bidang Akuntansi, Keuangan, & Audit:\n- RANCANG BAGUN APLIKASI PERHITUNGAN KOMISI SALESMEN BERDASARKAN PENJUALAN BARANG BERBASIS WEBSITE PADA PT SINAR GUNUNG JATI (2024) - LIMBONG APRILINA\n- Teori Akuntansi (2013) - Dr. Hery, S.E., M.Si\n- Aplikasi Administrasi Pasien Rawat Inap Pada Puskesmas Raja Galuh (2010) - Fredy Prayogo\n- Aplikasi Pengelolaan Kas Pada Kantor Pengadilan Negeri Cirebon Kelas 1B Berbasis Web (2022) - Salsa Artamevia\n- Dasar Dasar Akuntansi (2011) - Prof. Drs. H. Lili M. Sadeli, M.Pd.\n- Inti Sari Management Keuangan (2009) - Handono Mardiyanto\n- Dasar Dasar Akuntansi (1994) - AL. HARYONO JUSUP\n- Akuntansi Keuangan Menengah (2017) - Anastasia Diana, Lilis Setiawati\n- Manajemen Keuangan ( Finance Management) (2013) - Prof. Dr. Manahan P. Tampubolon\n- Dasar Dasar Manajemen Keuangan (2004) - Suad Husnan, Enny Pudjiatuti\n- Auditing (2002) - Mulyadi Universitas Gadjah Mada\n- Akuntansi Keuangan Menengah (2017) - Anastasia Diana, Lilis Setiawati\n- Akuntansi Keuangan Menengah Berbasia  PSAK (2012) - Dwi Martani, Sylvia Verinica NPS, Ratna Wardani, Aria Farahmita, Edward  Tanujaya\n- Dasar-Dasar Akuntansi jilid 2 (2011) - AI. Haryono Jusup"
+  },
+  {
+    "id": "pustaka_buku_dkv_matematika_olahraga",
+    "category": "fasilitas",
+    "keywords": [
+      "buku dkv",
+      "buku desain",
+      "buku olahraga",
+      "buku matematika",
+      "buku metode penelitian",
+      "buku statistik",
+      "buku umum",
+      "buku pustaka",
+      "buku di perpustakaan"
+    ],
+    "title": "Katalog Buku DKV, Matematika, Olahraga, Metode Penelitian & Umum di Perpustakaan UCIC",
+    "content": "Contoh koleksi bidang Desain/Multimedia, Olahraga, Matematika, Metode Penelitian, dan Umum di https://pustaka.cic.ac.id/:\n- Metode Penelitian Kuantitatif Kualitatif dan R & D (2013) - Penulis tercatat di OPAC\n- Metode Penelitian Kuantitatif Kualitatif dan R & D (2013) - Prof. Dr. Sugiyono\n- PERANCANGAN KAMPANYE SOSIAL TENTANG PENTINGNYA OLAHRAGA UNTUK MENCEGAH DIABETES (2018) - YUSUFU AYYUHASSIDIK\n- SISTEM INFORMASI BADAN PEMBINA OLAHRAGA PELAJAR SELURUH INDONESIA (BAPOPSI) KOTA CIREBON (2022) - GHINA ALYAA NABIILAH, AMANDA FEODORA\n- SISTEM INFORMASI DINAS PEMUDA DAN OLAHRAGA (DISPORA) KOTA CIREBON (2022) - AHMAD NUSYIFA, SITI EMILIA\n- SISTEM INFORMASI KEANGGOTAAN KLUB OLAHRAGA PELAJAR CABOR CATUR KOTA CIREBON BERBASIS WEBSITE (2020) - GERRY MATHIAS CIPUTRA, ADNRE YOHANES SILVESTER WIJAYA\n- PENGARUH FASILITAS OLAHRAGA TERHADAP PRESTASI TIM SEPAKBOLA PORDA KOTA CIREBON (2019) - ROBBY RIENALDY\n- SISTEM INFORMASI PENGELOLAAN DANA HIBAH BERBASIS WEB PADA KOMITE OLAHRAGA NASIONAL INDONESIA (KONI) KOTA CIREBON (2019) - PUTRI PRATIWI\n- Metodologi Penelitian untuk Teknologi Informasi dan Komputer (2024) - Muhammad Arhami, Husaini, Salahuddin, Fachri Yanuar Rudi F.\n- Metode Penelitian Artistik (2016) - Guntur\n- Metode Penelitian Sosial Kualitatif (2012) - Dr. Drs. Yanuar Ikbar,MA\n- PREMIERE LUXE (2025) - Dian Wulan Kurniasari\n- Ayah, AKU BERJUANG SENDIRIAN YA? (2025) - SITI LUTHFIATIN SOLIHAH\n- Filasafat Kehidupan (2025) - Prof.Dr.Ir. Untung Rahardja, M.TI.,MM\n- Menyudahi Patah Hati - Imana Tahira\n- Roller Coasteran (Bareng Pacar) (2023) - Prof. Suo\n- Sistem Monitoring dan Evaluasi Pengelolaan Anggaran Kegiatan Berbasis Web Pada Asosiasi Futsal Kota Cirebon (2023) - Adzustian Diva Priadi\n- Pengaruh Pemberian Bonus Terhadap Kinerja Karyawan PT.Indomaco Prismataman DC Cirebon - Muhammad Helmi Zulfikar\n- Analisis Kuanlitas Produk Minuman Kopi Terhadap Kepuasan Konsumen Kopiman Coffee Cirebon (2018) - Firmansyah\n- Secret ART of War Thirty Six Stratagems (1992) - Wang Xuanming\n- Tak Mau Dirayu  Bulan - Andrea Hirata"
+  },
+  {
+    "id": "sinergi_kerjasama_ucic",
+    "category": "profil",
+    "keywords": [
+      "sinergi",
+      "kerjasama",
+      "kerja sama",
+      "mou",
+      "pks",
+      "kolaborasi internasional",
+      "mitra industri",
+      "mitra kampus",
+      "student mobility",
+      "inti university",
+      "san francisco bay university"
+    ],
+    "title": "SINERGI UCIC - Kerja Sama Nasional & Internasional Kampus",
+    "content": "SINERGI UCIC (https://sinergi.cic.ac.id/?tab=nasional) adalah Sistem Informasi National dan International Untuk Gerak Kolaborasi milik UCIC.\nStatistik kemitraan yang tercatat di portal SINERGI:\n- 66 Total MoU (37 kerja sama Nasional & Lokal + 29 kerja sama Internasional)\n- 51 Total PKS (Perjanjian Kerja Sama) dan 55 kerja sama aktif.\n\nContoh kolaborasi & kegiatan yang tercatat di SINERGI:\n- Penjajakan penyelarasan kurikulum dan dual degree bersama San Francisco Bay University.\n- Benchmarking tata kelola & strategi QS World University Rankings ke INTI International University Malaysia.\n- Student Mobility Program dan kolaborasi pendidikan bersama AIMS Somalia & Multimedia University Malaysia.\n- Rektor UCIC menerima penghargaan internasional 'Best Innovator in Education' di Bangkok dan menjadi pembicara di Worlddidac Asia.\n- Kemitraan nasional bersama Universitas Komputer Indonesia (UNIKOM), Disbudpar Kota Cirebon, PT. Solusi Data Cerdas, dan mitra industri lainnya."
+  },
+  {
+    "id": "digitalcenter_hki_cic_press",
+    "category": "akademik",
+    "keywords": [
+      "hki",
+      "hak kekayaan intelektual",
+      "digital center",
+      "cic-u press",
+      "cic press",
+      "penerbitan buku",
+      "pendaftaran hki",
+      "paten",
+      "hak cipta"
+    ],
+    "title": "Digital Center HKI & CIC-U Press Universitas Catur Insan Cendekia",
+    "content": "Digital Center UCIC (https://digitalcenter.cic.ac.id/hki/) memfasilitasi sivitas akademika dalam menerbitkan dan mendaftarkan Hak Kekayaan Intelektual (HKI), mengelola koleksi Buku Tahunan Pustaka HKI (2023, 2024, 2026), serta layanan penerbitan buku melalui CIC-U Press.\n- Lokasi: Gedung Incubator Center Universitas Catur Insan Cendekia, Jl. Kesambi No. 202, Kota Cirebon.\n- Telepon/WA Kontak Digital Center: 082119976155."
+  },
+  {
+    "id": "alumni_sinatra_portal",
+    "category": "karir",
+    "keywords": [
+      "alumni",
+      "sinatra",
+      "tracer study",
+      "portal alumni",
+      "kuesioner alumni",
+      "ikatan alumni",
+      "lulusan ucic",
+      "lowongan alumni"
+    ],
+    "title": "SINATRA - Portal Alumni & Tracer Study UCIC",
+    "content": "SINATRA (https://alumni.cic.ac.id/) adalah portal resmi Alumni dan Tracer Study Universitas Catur Insan Cendekia yang mencakup lulusan dari 11 program studi.\nLayanan di portal alumni SINATRA meliputi:\n- Pengisian kuesioner Tracer Study alumni untuk pemetaan karier dan evaluasi relevansi kurikulum.\n- Informasi lowongan pekerjaan (Job Vacancy) dan profil lulusan bagi mitra industri.\n- Berita dan agenda pertemuan alumni UCIC."
+  },
+  {
+    "id": "siputra_peminjaman_ruang_fasilitas",
+    "category": "fasilitas",
+    "keywords": [
+      "siputra",
+      "pinjam kelas",
+      "peminjaman ruang",
+      "peminjaman kelas",
+      "pinjam ruangan",
+      "pinjam alat",
+      "fasilitas ucic",
+      "kerusakan fasilitas",
+      "rtk",
+      "denah kampus",
+      "jadwal ruangan",
+      "ucic facility"
+    ],
+    "title": "SIPUTRA (https://siputra.cic.ac.id/) - Peminjaman Ruang Kelas, Alat & Layanan Fasilitas UCIC",
+    "content": "SIPUTRA atau UCIC Facility Management System (https://siputra.cic.ac.id/) adalah sistem terpadu pengajuan peminjaman ruang kelas, aula/ruangan, dan peralatan kampus serta pelaporan kendala teknis fasilitas.\n\nInformasi penting di SIPUTRA:\n- Mencakup 50+ unit fasilitas (ruangan, lab, & peralatan) di Kampus 1 (Jl. Kesambi) dan Kampus 2 (Gedung Baru lantai 1-3), dengan lebih dari 120 kegiatan peminjaman selesai.\n- Fitur: Denah Interaktif lokasi Kampus 1 & 2, galeri foto fisik ruangan, jadwal ketersediaan ruangan real-time (deteksi bentrok otomatis), peminjaman fasilitas untuk kegiatan akademik/ormawa/UKM, dan pelaporan kerusakan (SLA respons < 24 jam).\n- Alur peminjaman kelas/ruang: Login -> cek ketersediaan ruangan -> isi formulir pengajuan -> verifikasi bentrok oleh sistem -> persetujuan petugas RTK -> pantau progres di dashboard.\n- Kontak Tim RTK (Rumah Tangga Kampus): (0231) 206543."
+  },
+  {
+    "id": "lppm_penelitian_pengabdian_ucic",
+    "category": "akademik",
+    "keywords": [
+      "lppm",
+      "penelitian",
+      "pengabdian masyarakat",
+      "pkm",
+      "hibah penelitian",
+      "riset ucic",
+      "iccit",
+      "sdgs ucic",
+      "kosabangsa",
+      "sinta",
+      "garuda"
+    ],
+    "title": "LPPM UCIC - Lembaga Penelitian dan Pengabdian kepada Masyarakat",
+    "content": "LPPM UCIC (https://lppm.cic.ac.id/) merupakan unsur pelaksana akademik yang mengoordinasikan kegiatan Penelitian, Pengabdian kepada Masyarakat (PkM), Penerbitan (CIC-U Press), dan Publikasi ilmiah (Portal Jurnal, SINTA, Garuda, HKI).\nProgram dan aktivitas tercatat di portal LPPM:\n- Pengelolaan hibah penelitian internal maupun nasional Kemdiktisaintek (termasuk riset Artificial Intelligence, Program Kosabangsa, serta Monev LLDIKTI Wilayah IV).\n- Co-Host konferensi internasional ICCIT 2026 (International Conference on Creative Communication and Innovative Technology).\n- Menyediakan SK LPPM, panduan penelitian/PkM, serta template proposal dan laporan."
+  },
+  {
+    "id": "karir_akademi_pelatihan",
+    "category": "karir",
+    "keywords": [
+      "karir akademi",
+      "karirakademi",
+      "pelatihan gratis",
+      "kelas pelatihan",
+      "sertifikat pelatihan",
+      "vibe coding",
+      "investasi saham",
+      "esport",
+      "personal branding",
+      "cyber crime",
+      "pelatihan ucic"
+    ],
+    "title": "Karir Akademi (https://karirakademi.id/) - Program Pelatihan Gratis & Pengembangan Karier",
+    "content": "Karir Akademi (https://karirakademi.id/) menyelenggarakan berbagai program pelatihan singkat (rata-rata 2 JP dan gratis) serta kerja sama sekolah untuk peningkatan keterampilan teknologi, AI, bisnis, dan karier.\nContoh kelas pelatihan di portal Karir Akademi:\n- Belajar Matematika Dengan Game dan Teknologi\n- Bangun Startup Sendiri Dengan Menjadi Sarjana Manajemen\n- Become Entrepreneur & Manajemen Dasar Pada Bisnis Kecil\n- Menjadi Cyber Crime Scene Investigation\n- Upgrade Skill Bikin Laporan Keuangan Bisnis Otomatis & Investasi Saham Pemula\n- Membuat Aplikasi Tanpa Paham Pemrograman Dengan Vibe Coding\n- Pengenalan Dasar Pembuatan 3D Game Asset Menggunakan AI Generation\n- Menghitung Level Fitness Atlet E-Sport Professional & Personal Branding di Media Sosial."
+  },
+  {
+    "id": "sim_iku_fakultas_renstra",
+    "category": "profil",
+    "keywords": [
+      "fakultas ucic",
+      "sim-iku",
+      "fakultasucic",
+      "iku fakultas",
+      "renstra 2025 2030",
+      "pilar strategis",
+      "4 fakultas",
+      "11 prodi",
+      "pascasarjana",
+      "magister manajemen",
+      "ftI",
+      "feb",
+      "fps"
+    ],
+    "title": "SIM-IKU Fakultas UCIC (fakultasucic.cic.ac.id) - 4 Fakultas, 11 Prodi & Renstra 2025-2030",
+    "content": "Portal Monitoring IKU Fakultas UCIC (https://fakultasucic.cic.ac.id/) memantau 50 Indikator Kinerja Utama (IKU) berbasis Renstra 2025-2030 pada 4 fakultas dan 11 program studi:\n1. Fakultas Teknologi Informasi (FTI): S1 Teknik Informatika (TI), S1 Sistem Informasi (SI), S1 Desain Komunikasi Visual (DKV), D3 Manajemen Informatika (MI), dan D3 Komputerisasi Akuntansi (KA).\n2. Fakultas Ekonomi dan Bisnis (FEB): S1 Manajemen, S1 Akuntansi, S1 Bisnis Digital, D3 Manajemen Bisnis.\n3. Fakultas Pendidikan dan Sains (FPS): S1 Pendidikan Kepelatihan Olahraga (PKO), S1 Pendidikan Matematika.\n4. Fakultas Pascasarjana: S2 Magister Manajemen (MM).\n\n5 Pilar Sasaran Strategis Fakultas UCIC:\n- Pilar 1: Kurikulum berbasis DUDIKA & modul Artificial Intelligence (AI).\n- Pilar 2: Sertifikasi industri global, digitalpreneur, inkubasi startup, dan etika AI.\n- Pilar 3: Riset terapan, kolaborasi internasional (visiting professor & joint research), dan kemitraan PkM.\n- Pilar 4: Publikasi bereputasi Scopus/WoS, paten/HKI, hilirisasi prototipe AI industri, dan pemberdayaan UMKM.\n- Pilar 5: Penguatan dosen S3/Lektor Kepala, komputasi tinggi GPU, smart campus, dan akreditasi Unggul/Internasional."
+  },
+  {
+    "id": "portal_jurnal_ucic",
+    "category": "akademik",
+    "keywords": [
+      "jurnal ucic",
+      "journal.cic.ac.id",
+      "jurnal ilmiah",
+      "jurnal digit",
+      "jurnal ebi",
+      "jurnal grafis",
+      "jurnal witana",
+      "jurnal bakti insan",
+      "jurnal sarumban",
+      "ojs ucic",
+      "publikasi ilmiah"
+    ],
+    "title": "Portal Jurnal Ilmiah UCIC (https://journal.cic.ac.id/) - 6 Jurnal Open Access",
+    "content": "Portal Jurnal UCIC (https://journal.cic.ac.id/) berbasis Open Journal System (OJS) dikelola oleh LPPM dengan proses peer-review dan akses terbuka. Terdapat 6 jurnal resmi:\n1. Jurnal Digit (Digital of Information Technology) - bidang teknologi informasi & ilmu komputer.\n2. Jurnal EBI (Ekonomi, Bisnis dan Industri) - diterbitkan Fakultas Ekonomi dan Bisnis.\n3. Jurnal Grafis - bidang Desain Komunikasi Visual (DKV) dan Multimedia.\n4. Jurnal Witana - bidang Ekonomi dan Bisnis Digital.\n5. Jurnal Bakti Insan - jurnal pengabdian kepada masyarakat.\n6. Jurnal Sarumban - jurnal kepelatihan dan teknologi olahraga."
+  },
+  {
+    "id": "berita_resmi_portal_ucic",
+    "category": "kegiatan",
+    "keywords": [
+      "berita ucic",
+      "kabar kampus",
+      "info berita kampus",
+      "agenda ucic",
+      "pengumuman ucic",
+      "wisuda ke 8",
+      "dies natalis 43",
+      "porprov jabar",
+      "asesmen lapangan lam infokom",
+      "bkk 2026",
+      "parents meeting ucic"
+    ],
+    "title": "Rangkuman Berita & Pengumuman Resmi Kampus UCIC Terbaru (cic.ac.id, SIMANTU & LPPM)",
+    "content": "Kabar kampus dan kegiatan resmi UCIC dari cic.ac.id/berita, simantu.cic.ac.id, dan lppm.cic.ac.id:\n- Wisuda ke-8 dan Dies Natalis ke-43 Universitas Catur Insan Cendekia.\n- 6 Mahasiswa UCIC meraih medali pada ajang PORPROV XV Jawa Barat 2026.\n- Asesmen Lapangan LAM-INFOKOM Program Studi Teknik Informatika UCIC menuju predikat Unggul.\n- Bina Keluarga Kampus (BKK) 2026 'Wiratama Siddhi Yatra' penyambutan mahasiswa baru & Parents Meeting 2026.\n- Pelatihan Komputer bagi warga Kelurahan Lemahwungkuk di Lab Komputer Kampus 2 UCIC dan partisipasi Festival Literasi Kota Cirebon.\n- UCIC menjadi Co-Host ICCIT 2026 (International Conference on Creative Communication and Innovative Technology) dan BIMTEK penyusunan proposal hibah riset AI 2027.\n- BPM UCIC melaksanakan Audit Mutu Internal (AMI), penghargaan EDOM dosen tertinggi, penyusunan kurikulum nasional PKO berbasis OBE, dan Benchmarking internasional di Malaysia."
   }
 ]

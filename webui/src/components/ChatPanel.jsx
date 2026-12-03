@@ -66,7 +66,17 @@ export default function ChatPanel({
 
   useEffect(() => {
     if (diBawahRef.current) gulirKeBawah(false)
-  }, [pesan, langkahAlat, gulirKeBawah])
+  }, [pesan, langkahAlat, isPortrait, gulirKeBawah])
+
+  useEffect(() => {
+    const el = gulirRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return undefined
+    const ro = new ResizeObserver(() => {
+      if (diBawahRef.current) gulirKeBawah(false)
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [gulirKeBawah])
 
   const tanganiTumbuh = useCallback(() => {
     if (!diBawahRef.current) return

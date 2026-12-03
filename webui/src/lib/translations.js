@@ -244,8 +244,9 @@ export const t = {
     mcpNone: 'Tidak ada alat terdeteksi.',
     mcpNotFound: 'Alat tidak ditemukan.',
 
-    autoConversation: 'Percakapan Otomatis',
-    autoConversationDesc: 'Mendengarkan dan menjawab tanpa menekan tombol.',
+    autoConversation: 'Percakapan Suara Otomatis (Hands-Free)',
+    autoConversationDesc:
+      'Klik mikrofon sekali untuk bicara; pertanyaan terkirim otomatis saat berhenti bicara, dan mikrofon menyala lagi otomatis setelah SELA selesai menjawab.',
     voiceReply: 'Balasan Suara',
     voiceReplyDesc: 'Asisten membacakan jawaban dengan suara.',
     inputDevice: 'Perangkat Mikrofon',

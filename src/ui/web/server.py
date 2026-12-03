@@ -275,7 +275,20 @@ class SelaWebServer:
 
     # ------------------------------------------------------------------
     def build_app(self) -> web.Application:
-        app = web.Application()
+        @web.middleware
+        async def _referrer_policy_middleware(
+            request: web.Request, handler
+        ) -> web.StreamResponse:
+            resp = await handler(request)
+            if isinstance(resp, web.StreamResponse) and not isinstance(
+                resp, web.WebSocketResponse
+            ) and not resp.prepared:
+                resp.headers.setdefault(
+                    "Referrer-Policy", "strict-origin-when-cross-origin"
+                )
+            return resp
+
+        app = web.Application(middlewares=[_referrer_policy_middleware])
         app.router.add_get("/ws", self._ws_handler)
         app.router.add_get("/api/status", self._status_handler)
         app.router.add_get("/api/config", self._config_get_handler)
@@ -375,6 +388,7 @@ class SelaWebServer:
     _PETA_SETELAN = {
         "wakeWord": "WAKE_WORD_OPTIONS.USE_WAKE_WORD",
         "aec": "AEC_OPTIONS.ENABLED",
+        "autoConversation": "SYSTEM_OPTIONS.AUTO_CONVERSATION",
         "inputDevice": "AUDIO_DEVICES.input_device_name",
         "outputDevice": "AUDIO_DEVICES.output_device_name",
         "wakeWordText": "WAKE_WORD_OPTIONS.WAKE_WORD",
@@ -402,6 +416,9 @@ class SelaWebServer:
                     cfg.get_config("WAKE_WORD_OPTIONS.KEYWORDS_THRESHOLD", 0.2) or 0.2
                 ),
                 "aec": bool(cfg.get_config("AEC_OPTIONS.ENABLED", False)),
+                "autoConversation": bool(
+                    cfg.get_config("SYSTEM_OPTIONS.AUTO_CONVERSATION", True)
+                ),
                 "inputDevice": cfg.get_config("AUDIO_DEVICES.input_device_name", "") or "",
                 "outputDevice": cfg.get_config("AUDIO_DEVICES.output_device_name", "") or "",
                 "inputDeviceMode": cfg.get_config("AUDIO_DEVICES.input_device_mode", "system_default") or "system_default",

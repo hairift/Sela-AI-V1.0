@@ -161,6 +161,7 @@ export default function App() {
     statusTeks,
     stateAvatar,
     merekam,
+    modeOtomatis,
     emosi,
     pesan,
     lip,
@@ -217,12 +218,23 @@ export default function App() {
   }, [aksi])
 
   useEffect(() => {
-    if (tema === 'dark') document.documentElement.classList.add('dark')
-    else document.documentElement.classList.remove('dark')
+    const root = document.documentElement
+    root.classList.add('tema-sedang-ganti')
+    if (tema === 'dark') root.classList.add('dark')
+    else root.classList.remove('dark')
+    // Paksa flush gaya sebelum mengembalikan transisi agar seluruh panel berganti serempak.
+    void window.getComputedStyle(root).color
+    const raf = window.requestAnimationFrame(() => {
+      root.classList.remove('tema-sedang-ganti')
+    })
     try {
       localStorage.setItem(KUNCI_TEMA, tema)
     } catch (_) {
       // diabaikan
+    }
+    return () => {
+      window.cancelAnimationFrame(raf)
+      root.classList.remove('tema-sedang-ganti')
     }
   }, [tema])
 
@@ -437,6 +449,7 @@ export default function App() {
                 <VoiceControls
                   stateAvatar={stateAvatar}
                   merekam={merekam}
+                  modeOtomatis={modeOtomatis}
                   onRekam={aksi.rekamToggle}
                   terhubung={terhubung}
                   aiTerhubung={aiTerhubung}

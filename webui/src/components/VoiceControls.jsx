@@ -6,6 +6,7 @@
 export default function VoiceControls({
   stateAvatar,
   merekam,
+  modeOtomatis = false,
   onRekam,
   terhubung,
   aiTerhubung = false,
@@ -18,7 +19,9 @@ export default function VoiceControls({
     if (sedangBicara) {
       return {
         judul: 'Hentikan suara',
-        subjudul: 'SELA sedang bicara - tekan untuk menghentikan',
+        subjudul: modeOtomatis
+          ? 'SELA sedang bicara - otomatis dengar lagi setelah selesai'
+          : 'SELA sedang bicara - tekan untuk menghentikan',
         btnClass:
           'bg-amber-600 hover:bg-amber-700 text-white border-amber-700 shadow-sm',
         aria: 'Hentikan SELA berbicara',
@@ -26,14 +29,25 @@ export default function VoiceControls({
       }
     }
     if (merekam) {
-      return {
-        judul: 'Kirim suara',
-        subjudul: 'Sedang merekam - tekan lagi untuk kirim',
-        btnClass:
-          'bg-red-700 hover:bg-red-800 text-white border-red-800 shadow-sm',
-        aria: 'Hentikan rekaman dan kirim',
-        ikon: 'send',
-      }
+      return modeOtomatis
+        ? {
+            judul: 'Mendengarkan…',
+            subjudul: isPortrait
+              ? 'Otomatis kirim saat diam (klik untuk berhenti)'
+              : 'Mendengarkan... otomatis kirim saat diam (klik untuk berhenti)',
+            btnClass:
+              'bg-red-700 hover:bg-red-800 text-white border-red-800 shadow-sm',
+            aria: 'Hentikan percakapan suara otomatis',
+            ikon: 'stop',
+          }
+        : {
+            judul: 'Kirim suara',
+            subjudul: 'Sedang merekam - tekan lagi untuk kirim',
+            btnClass:
+              'bg-red-700 hover:bg-red-800 text-white border-red-800 shadow-sm',
+            aria: 'Hentikan rekaman dan kirim',
+            ikon: 'send',
+          }
     }
     if (sedangProses) {
       return {
@@ -47,7 +61,14 @@ export default function VoiceControls({
     }
     return {
       judul: 'Bicara',
-      subjudul: aiTerhubung || terhubung ? 'Klik untuk berbicara' : 'Menunggu sambungan siap',
+      subjudul:
+        aiTerhubung || terhubung
+          ? modeOtomatis
+            ? isPortrait
+              ? 'Klik sekali bicara (otomatis)'
+              : 'Klik sekali untuk bicara (otomatis kirim & lanjut dengar)'
+            : 'Klik untuk berbicara'
+          : 'Menunggu sambungan siap',
       btnClass:
         'bg-blue-700 hover:bg-blue-800 text-white border-blue-800 shadow-sm',
       aria: 'Mulai merekam suara',
@@ -120,7 +141,7 @@ export default function VoiceControls({
         </button>
 
         <div className="min-w-0 pr-1">
-          <p className="text-xs font-medium text-slate-700 dark:text-slate-200 leading-snug truncate">
+          <p className="text-xs font-medium text-slate-700 dark:text-slate-200 leading-snug">
             {meta.subjudul}
           </p>
           {!isPortrait && (

@@ -81,12 +81,13 @@ export default function Navbar({
         </button>
 
         <div className="flex items-center gap-2.5 min-w-0">
-          <div
-            aria-hidden="true"
-            className="w-8 h-8 rounded-lg bg-blue-700 dark:bg-blue-600 text-white font-bold text-xs tracking-wider flex items-center justify-center shrink-0 shadow-sm"
-          >
-            SL
-          </div>
+          <img
+            src="./logo-ucic.png"
+            alt="Logo UCIC"
+            width={36}
+            height={36}
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-contain shrink-0 drop-shadow-sm"
+          />
           <div className="min-w-0 leading-tight">
             <div className="flex items-baseline gap-2">
               <span className="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-slate-50">

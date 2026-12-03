@@ -35,10 +35,23 @@ class MusicDownloader:
     def __init__(self, cache: MusicCache, config: dict[str, Any] | None = None) -> None:
         self._cache = cache
         self._config = config or {}
-        # 上次失败原因，给上层提示用
+        # Alasan kegagalan terakhir untuk dilaporkan ke penelepon
         self.last_error: str | None = None
         self._prefetch_task: asyncio.Task | None = None
         self._prefetch_song_id: str | None = None
+        self._direct_sources: dict[str, tuple[str, dict[str, str]]] = {}
+        self._media_headers: dict[str, dict[str, str]] = {}
+
+    def register_direct_source(
+        self,
+        api_url: str,
+        media_url: str,
+        headers: Mapping[str, str] | None = None,
+    ) -> None:
+        hdrs = dict(headers or {})
+        self._direct_sources[api_url] = (media_url, hdrs)
+        if hdrs:
+            self._media_headers[media_url] = hdrs
 
     def set_config(self, config: dict[str, Any]) -> None:
         self._config = config
@@ -133,16 +146,19 @@ class MusicDownloader:
         return headers
 
     def media_headers(self, media_url: str) -> dict[str, str]:
-        """给 CDN / FFmpeg 流式播放用的请求头（不是 JSON API 那套）."""
+        """Header HTTP untuk FFmpeg / CDN streaming."""
+        preset = self._media_headers.get(media_url)
+        if preset:
+            return dict(preset)
         host = (urlparse(media_url).hostname or "").lower()
         ua = (
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-            "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+            "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
         )
         headers = {
             "User-Agent": ua,
             "Accept": "*/*",
-            "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+            "Accept-Language": "id-ID,id;q=0.9,en;q=0.8",
             "Connection": "keep-alive",
         }
         if "kuwo" in host or "sycdn" in host or "bd-lv" in host:
@@ -248,14 +264,62 @@ class MusicDownloader:
 
         return None, last_reason
 
+    @staticmethod
+    def _resolve_ytdl_sync(video_id: str) -> tuple[str | None, dict[str, str]]:
+        try:
+            import yt_dlp
+        except ImportError:
+            return None, {}
+        from .online_search import _extract_audio_format
+
+        opts = {
+            "format": "bestaudio/best",
+            "noplaylist": True,
+            "quiet": True,
+            "no_warnings": True,
+            "skip_download": True,
+            "socket_timeout": 12,
+        }
+        url = (
+            video_id
+            if video_id.startswith("http")
+            else f"https://www.youtube.com/watch?v={video_id}"
+        )
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(url, download=False)
+            if isinstance(info, dict):
+                return _extract_audio_format(info)
+        return None, {}
+
     async def resolve_play_url(
         self, api_url: str, *, song_id: str | None = None
     ) -> str | None:
-        # 直链 → 降音质 → 官方接口
         self.last_error = None
         reasons: list[str] = []
 
         try:
+            cached_direct = self._direct_sources.pop(api_url, None)
+            if cached_direct and cached_direct[0]:
+                media_url, hdrs = cached_direct
+                if hdrs:
+                    self._media_headers[media_url] = hdrs
+                return media_url
+
+            if api_url.startswith("ytdl://"):
+                vid_id = api_url[len("ytdl://") :]
+                media_url, hdrs = await asyncio.to_thread(
+                    self._resolve_ytdl_sync, vid_id
+                )
+                if media_url:
+                    if hdrs:
+                        self._media_headers[media_url] = hdrs
+                    return media_url
+                self.last_error = "Gagal mengambil tautan stream audio YouTube"
+                return None
+
+            if api_url.startswith(("http://", "https://")) and "/url/kw/" not in api_url:
+                return api_url
+
             real_url, reason = await self._resolve_via_lx_api(api_url)
             if real_url:
                 return real_url
@@ -276,11 +340,11 @@ class MusicDownloader:
                 if reason:
                     reasons.append(reason)
 
-            self.last_error = "；".join(reasons) if reasons else "未能解析播放地址"
-            logger.error(f"未能解析播放 URL: {self.last_error}")
+            self.last_error = "; ".join(reasons) if reasons else "Gagal mendapatkan stream audio"
+            logger.error(f"Gagal resolve URL lagu: {self.last_error}")
             return None
         except Exception as e:
-            self.last_error = f"解析播放 URL 异常: {e}"
+            self.last_error = f"Kesalahan saat mengambil stream lagu: {e}"
             logger.error(self.last_error, exc_info=True)
             return None
 
@@ -400,7 +464,10 @@ class MusicDownloader:
     async def _prefetch_copy_loop(
         self, media_url: str, song_id: str, headers: dict[str, str]
     ) -> None:
-        final = self._cache.path_for_song(song_id)
+        low_url = media_url.lower()
+        is_m4a = "mime=audio%2fmp4" in low_url or "mime=audio/mp4" in low_url or ".m4a" in low_url
+        ext = ".m4a" if is_m4a else ".mp3"
+        final = self._cache.path_for_song(song_id, ext=ext)
         part = final.with_name(f"{final.stem}.part{final.suffix}")
         try:
             if part.exists():
@@ -461,13 +528,17 @@ class MusicDownloader:
             "5",
         ]
         cmd.extend(_ffmpeg_header_args(headers))
+        codec_args = (
+            ["-c:a", "copy"]
+            if out_path.suffix.lower() == ".m4a" or ".mp3" in media_url.lower()
+            else ["-c:a", "libmp3lame", "-q:a", "4"]
+        )
         cmd.extend(
             [
                 "-i",
                 media_url,
                 "-vn",
-                "-c:a",
-                "copy",
+                *codec_args,
                 "-loglevel",
                 "error",
                 str(out_path),

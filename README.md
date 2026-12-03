@@ -41,14 +41,16 @@ yang dipertahankan paritas penuhnya.
 
 | Fitur | Keterangan |
 | --- | --- |
-| **Antarmuka Desktop & Kios Potret** | Tata letak khusus desktop 2-kolom dan kios potret (Raspberry Pi), tema Terang/Gelap kontras tinggi WCAG >= 4.5:1 |
+| **Antarmuka Desktop & Kios Potret** | Tata letak khusus desktop 2-kolom dan kios potret (Raspberry Pi), emblem UCIC di bilah navigasi, tema Terang/Gelap atomik berkontras tinggi WCAG >= 4.5:1 |
 | **Avatar 3D `sela_v2.glb` + Lipsync** | Dua paket model 3D (`v1.1` `sela_v2.glb` bawaan dan `v1.0` `sela.glb`), 8 animasi gestur, dan lipsync 5-vokal formant (`a`, `i`, `u`, `e`, `o`) mengikuti audio nyata |
+| **Percakapan Suara Otomatis (Hands-Free)** | Klik mikrofon sekali untuk rekam, otomatis kirim saat diam, dan otomatis dengar lagi setelah SELA selesai bicara; dapat dihidupkan/dimatikan lewat **Pengaturan > Suara & Mikrofon** |
+| **YouTube Inline, Musik & Berita Terpisah** | Cari dan putar video YouTube langsung di gelembung chat (`cari_youtube`), putar musik nyata via `yt-dlp` + FFmpeg ke `AudioCodec`, serta berita terpisah khusus Kampus UCIC dan berita umum Indonesia (`cari_berita`) |
+| **Pengetahuan 15 Portal Resmi UCIC** | Data hasil scraping dari 15 portal UCIC (akademik, S2 Magister Manajemen, katalog buku `pustaka.cic.ac.id`, SIMANTU, LPPM, jurnal, alumni, karier, SIPUTRA), tanpa nominal biaya prodi (diarahkan ke CS/PMB UCIC) |
 | **Koneksi Server Stabil** | Reconnect eksponensial dengan fase pemulihan latar lambat permanen + heartbeat WebSocket agar sesi aman didiamkan lama |
 | **Audio Dinamis TV HDMI / Bluetooth** | Mengikuti perangkat audio default OS (`Ikuti Default Sistem`) melalui WASAPI/PipeWire dan otomatis beralih ketika speaker eksternal / TV / Bluetooth tersambung |
 | **Jendela Desktop Native** | Membuka jendela desktop `pywebview` tanpa bilah alamat peramban (`--jendela-native`); otomatis mundur ke Chromium/peramban sistem bila backend GUI tidak tersedia |
-| **Pengetahuan Kampus UCIC** | Basis dokumen resmi UCIC (biaya, program studi, pendaftaran PMB, dosen, fasilitas) dengan pencarian BM25 + gerbang anti-halusinasi |
 | **Kata Bangun & Suara Dua Arah** | Kata bangun `SELA`, `HaiHai`, `HelloSela` aktif langsung; kendalikan lewat tombol atau suara penuh Bahasa Indonesia |
-| **Pengaturan Lengkap (Admin)** | Dilindungi Gerbang Admin untuk tema, perangkat audio (+ tombol Segarkan), kata bangun, kamera melayang, pilihan model 3D, pintasan, alat MCP, dan perangkat |
+| **Pengaturan Lengkap (Admin)** | Dilindungi Gerbang Admin untuk tema, percakapan otomatis, perangkat audio (+ tombol Segarkan), kata bangun, kamera melayang, pilihan model 3D, pintasan, alat MCP, dan perangkat |
 | **Tetap Satu Mesin AI** | Seluruh kecerdasan (protokol, audio Opus/AEC, MCP, wake word) tetap 100% mengikuti kiblat `py-xiaozhi` |
 
 ---
@@ -172,9 +174,9 @@ Semua skrip membangun antarmuka web terlebih dahulu, lalu menjalankan `unifypy`
 
 | Platform | Perintah | Hasil |
 | --- | --- | --- |
-| Windows | `scripts\build_windows.bat` | `installer\sela-ai-1.0.0-x86_64.exe` |
-| Linux | `bash scripts/build_linux.sh` | `installer/sela-ai_1.0.0_amd64.deb` |
-| macOS | `bash scripts/build_macos.sh` | `installer/SELA AI-1.0.0.dmg` |
+| Windows | `scripts\build_windows.bat` | `installer\sela-ai-1.0.1-x86_64.exe` |
+| Linux | `bash scripts/build_linux.sh` | `installer/sela-ai_1.0.1_amd64.deb` |
+| macOS | `bash scripts/build_macos.sh` | `installer/SELA AI-1.0.1.dmg` |
 
 Prasyarat tiap platform ada di [`docs/BUILD.md`](docs/BUILD.md). Otomatisasi lima
 target rilis tersedia lewat `.github/workflows/build.yml` dan
@@ -233,12 +235,12 @@ model AI ditentukan oleh konfigurasi peran pada server xiaozhi (lihat
 | Diperiksa | Hasil |
 | --- | --- |
 | `--doctor` | **11/11 lolos** (`0 gagal`, `0 peringatan`) |
-| Uji Python (`pytest tests/`) | **284 lulus, 3 dilewati** (3 lewati = uji QML `PySide6` opsional) |
+| Uji Python (`pytest tests/`) | **290 lulus, 3 dilewati** (3 lewati = uji QML `PySide6` opsional) |
 | Uji JS UI (`node --test`) | **79/79 lulus** |
 | ESLint UI (`webui/src`) | **0 galat, 0 peringatan** |
 | Paritas kiblat (`cek_paritas_kiblat.py`) | **hilang=0** (`src=210`, `models=15`, `assets/sounds=407`, `scripts=34`) |
-| Verifikasi Chrome CDP (`10 skrip UI` + `cek_visualizer_audio.py`) | **Semua lulus**, model bawaan `sela_v2.glb`, transisi animasi & lipsync aktif, `0 galat JS` |
-| Audit kontras WCAG & overflow (7 viewport) | **0 masalah** (`TOTAL_VIEWS_WITH_ISSUES: 0`) |
+| Verifikasi Chrome CDP (`5 skrip repo` + `verify_ui_and_screenshots.py`) | **Semua lulus**, logo UCIC navbar, hands-free mic, kartu embed YouTube (`youtube-nocookie.com`), saklar Pengaturan `Percakapan Suara Otomatis`, kontras Light 17,85:1 & Dark 15,66:1 (`strong` 17,16:1) |
+| Pemutaran musik & pencari web langsung | Aliran lagu `yt-dlp` terurai FFmpeg ke `AudioCodec` FIFO (`7508` sampel PCM) + pra-resolusi aktif; berita UCIC/umum & pencarian YouTube `cari_youtube` terverifikasi langsung |
 | Audio WASAPI & enumerasi kamera paralel | **AudioCodec terbuka 48kHz**, **5x `/api/camera` serentak stabil tanpa crash** |
 | Peluncur jendela native (`--jendela-native`) | **Jendela desktop pywebview berjalan stabil** |
 

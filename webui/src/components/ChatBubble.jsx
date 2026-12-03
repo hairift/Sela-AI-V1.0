@@ -194,6 +194,89 @@ function renderKodeDanMiring(teks, keyPrefix) {
     })
 }
 
+function ekstrakIdYoutube(rawUrl = '') {
+  try {
+    const u = new URL(String(rawUrl).trim())
+    const host = u.hostname.toLowerCase().replace(/^www\./, '').replace(/^m\./, '').replace(/^music\./, '')
+    let id = ''
+    if (host === 'youtu.be') {
+      id = u.pathname.replace(/^\/+/, '').split('/')[0] || ''
+    } else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+      if (u.pathname === '/watch') {
+        id = u.searchParams.get('v') || ''
+      } else {
+        const seg = u.pathname.replace(/^\/+/, '').split('/')
+        if (['shorts', 'embed', 'live', 'v'].includes(seg[0]) && seg[1]) {
+          id = seg[1]
+        }
+      }
+    }
+    return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null
+  } catch (_) {
+    return null
+  }
+}
+
+function ekstrakDaftarYoutube(text = '') {
+  const daftar = []
+  const seen = new Set()
+  for (const match of String(text || '').matchAll(URL_PATTERN)) {
+    let url = match[0]
+    while (TRAILING_PUNCTUATION.test(url)) {
+      url = url.slice(0, -1)
+    }
+    const id = ekstrakIdYoutube(url)
+    if (id && !seen.has(id)) {
+      seen.add(id)
+      daftar.push({ id, url: `https://www.youtube.com/watch?v=${id}` })
+      if (daftar.length >= 2) break
+    }
+  }
+  return daftar
+}
+
+function YouTubeEmbedCard({ videoId, url }) {
+  return (
+    <div
+      data-youtube-card={videoId}
+      className="my-2 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 overflow-hidden shadow-sm"
+    >
+      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a]">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100">
+          <span
+            aria-hidden="true"
+            className="inline-flex items-center justify-center w-5 h-3.5 rounded bg-red-600 text-white"
+          >
+            <svg viewBox="0 0 24 24" className="w-3 h-3 fill-current">
+              <path d="M9 7v10l8-5-8-5z" />
+            </svg>
+          </span>
+          <span>Pemutar YouTube</span>
+        </span>
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[11px] font-semibold text-blue-700 dark:text-blue-400 hover:underline shrink-0"
+        >
+          Buka di YouTube
+        </a>
+      </div>
+      <div className="relative w-full aspect-video bg-slate-950">
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1&playsinline=1`}
+          title={`Pemutar YouTube ${videoId}`}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+          referrerPolicy="strict-origin-when-cross-origin"
+          loading="lazy"
+          className="w-full h-full border-0"
+        />
+      </div>
+    </div>
+  )
+}
+
 function QrLinkCard({ url, visibleMs = null }) {
   const [qrSrc, setQrSrc] = useState('')
   const [isVisible, setIsVisible] = useState(true)
@@ -257,16 +340,22 @@ function QrLinkCard({ url, visibleMs = null }) {
 function ChatContent({ text, qrVisibleMs = null, tampilkanPeta = false }) {
   const { answerText, suggestions } = splitFollowUpSuggestions(text)
   const blocks = splitMarkdownBlocks(answerText)
+  const youtubeVideos = ekstrakDaftarYoutube(answerText)
 
-  // Ekstrak tautan pertama yang valid untuk kartu QR tunggal (mencegah QR ganda)
+  // Ekstrak tautan non-YouTube pertama yang valid untuk kartu QR tunggal
   const matches = answerText.match(URL_PATTERN)
   let primaryQrUrl = null
   if (matches && matches.length > 0) {
-    let raw = matches[0]
-    while (TRAILING_PUNCTUATION.test(raw)) {
-      raw = raw.slice(0, -1)
+    for (const candidate of matches) {
+      let raw = candidate
+      while (TRAILING_PUNCTUATION.test(raw)) {
+        raw = raw.slice(0, -1)
+      }
+      if (!ekstrakIdYoutube(raw)) {
+        primaryQrUrl = raw
+        break
+      }
     }
-    primaryQrUrl = raw
   }
 
   const perluPeta = tampilkanPeta && PENANDA_LOKASI.test(answerText)
@@ -317,6 +406,15 @@ function ChatContent({ text, qrVisibleMs = null, tampilkanPeta = false }) {
               </p>
             )
           })
+        )}
+
+        {/* Pemutar YouTube inline jika balasan menyertakan tautan video YouTube */}
+        {youtubeVideos.length > 0 && (
+          <div className="pt-1 space-y-2">
+            {youtubeVideos.map((v) => (
+              <YouTubeEmbedCard key={v.id} videoId={v.id} url={v.url} />
+            ))}
+          </div>
         )}
 
         {/* Kartu peta untuk jawaban yang membahas lokasi kampus */}
@@ -504,7 +602,7 @@ function ChatBubble({
         </span>
 
         <div
-          className={`max-w-[min(460px,84vw)] px-4 py-3 rounded-2xl text-sm leading-relaxed shadow-sm transition-colors
+          className={`max-w-[min(460px,84vw)] px-4 py-3 rounded-2xl text-sm leading-relaxed shadow-sm
             ${isUser
               ? 'bg-blue-50 dark:bg-blue-950/85 text-slate-900 dark:text-slate-50 rounded-tr-sm border border-blue-200 dark:border-blue-800'
               : 'bg-white dark:bg-[#131b2e] text-slate-900 dark:text-slate-100 rounded-tl-sm border border-slate-200 dark:border-slate-700'

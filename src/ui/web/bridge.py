@@ -120,6 +120,7 @@ LABEL_ALAT = {
     "prakiraan_cuaca": "Menyusun prakiraan cuaca",
     "cari_web": "Menelusuri sumber di internet",
     "cari_berita": "Mencari berita terbaru",
+    "cari_youtube": "Mencari video YouTube",
     "take_screenshot": "Mengambil tangkapan layar",
     "self.application.launch": "Membuka aplikasi",
     "self.application.scan_installed": "Mendata aplikasi terpasang",
@@ -174,13 +175,23 @@ class SelaBridge:
         self._clients: set[Any] = set()
         self._clients_lock = asyncio.Lock()
 
+        auto_awal = False
+        try:
+            from src.utils.config_manager import get_config
+
+            auto_awal = bool(
+                get_config().get_config("SYSTEM_OPTIONS.AUTO_CONVERSATION", True)
+            )
+        except Exception:
+            pass
+
         # Status terakhir: dikirim ulang saat klien baru tersambung.
         self._snapshot: dict[str, Any] = {
             "status": "Siap",
             "connected": False,
             "emotion": "neutral",
             "deviceState": "idle",
-            "autoMode": False,
+            "autoMode": auto_awal,
             "buttonText": "",
         }
 

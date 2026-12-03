@@ -414,30 +414,12 @@ class PlaybackEngine:
                         self.total_duration = duration
                     return await self.start_playback(cached)
 
-            if self._hooks.is_speaking():
-                logger.info("TTS 进行中，先占住播放会话，说完再开流")
-                self._current_source = None
-                self._stream_headers = None
-                self.is_playing = True
-                self.paused = True
-                self.pause_source = "tts"
-                self.current_position = 0.0
-                self.start_play_time = 0.0
-                self.current_lyric_index = -1
-                self.last_lyric_tick = 0.0
-                await self._cancel_playback_task()
-                if self.decoder:
-                    await self.decoder.stop()
-                    self.decoder = None
-                await self._clear_music_queue()
-                return True
-
             media_url = await self._downloader.resolve_play_url(
                 api_url, song_id=self.song_id or None
             )
             if not media_url:
-                detail = self._downloader.last_error or "未能解析播放地址"
-                logger.error(f"获取播放地址失败: {detail}")
+                detail = self._downloader.last_error or "Gagal mendapatkan tautan audio"
+                logger.error(f"Gagal resolve stream audio: {detail}")
                 return False
 
             headers = self._downloader.media_headers(media_url)
@@ -445,13 +427,11 @@ class PlaybackEngine:
                 duration = await MusicDecoder.get_duration(media_url, headers=headers)
                 if duration > 0:
                     self.total_duration = duration
-                    logger.info(f"从流探测时长: {duration:.2f}秒")
-                else:
-                    logger.warning("无法获取流时长，将使用歌词时长或0")
+                    logger.info(f"Durasi stream terdeteksi: {duration:.2f} detik")
 
             host = urlparse(media_url).hostname or media_url[:48]
-            logger.info(f"流式播放: {host}")
-            if self.song_id:
+            logger.info(f"Memutar stream audio: {host}")
+            if self.song_id and not self._hooks.is_speaking():
                 self._downloader.start_prefetch(media_url, self.song_id, headers)
             return await self.start_playback(media_url, headers=headers)
         except Exception as e:

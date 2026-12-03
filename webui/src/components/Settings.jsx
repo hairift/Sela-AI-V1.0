@@ -525,6 +525,13 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
         </Kartu>
 
         <Kartu judul={t.id.sectionAudio}>
+          <Baris label={t.id.autoConversation} keterangan={t.id.autoConversationDesc}>
+            <Sakelar
+              aktif={config ? Boolean(config.autoConversation) : true}
+              disabled={!config}
+              onChange={(v) => simpan({ autoConversation: v })}
+            />
+          </Baris>
           <Baris
             label={t.id.inputDevice}
             keterangan={

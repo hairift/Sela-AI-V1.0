@@ -192,31 +192,45 @@ class MusicPlayer:
         eng = self._engine
         try:
             self.prepare_for_io()
-            hit = await search_song(song_name, self.config)
+            query = str(song_name or "").strip()
+            if not query:
+                return {"status": "error", "message": "Judul lagu atau nama artis kosong."}
+
+            hit = await search_song(query, self.config)
             if hit is None:
-                return {"status": "error", "message": f"未找到歌曲: {song_name}"}
+                return {
+                    "status": "error",
+                    "message": f"Lagu '{query}' tidak ditemukan secara daring maupun di pustaka lokal.",
+                }
 
             eng.current_song = hit.display_name
             eng.song_id = hit.song_id
             eng.total_duration = hit.duration
             self.current_url = hit.api_url
-            await self._fetch_lyrics(hit.song_id)
+            if hit.direct_url:
+                self._downloader.register_direct_source(
+                    hit.api_url, hit.direct_url, hit.stream_headers
+                )
+            if not hit.song_id.startswith("yt_"):
+                await self._fetch_lyrics(hit.song_id)
+            else:
+                self.lyrics = []
 
             success = await eng.play_url(hit.api_url)
             if success:
                 return {
                     "status": "success",
-                    "message": f"正在播放: {eng.current_song}",
+                    "message": f"Sedang memutar musik: {eng.current_song}",
                     "song": eng.current_song,
                     "duration": self._format_time(eng.total_duration),
                     "total_seconds": eng.total_duration,
                 }
 
-            detail = self._downloader.last_error or "未知原因"
-            return {"status": "error", "message": f"播放失败: {detail}"}
+            detail = self._downloader.last_error or "gagal membuka aliran audio"
+            return {"status": "error", "message": f"Gagal memutar lagu: {detail}"}
         except Exception as e:
-            logger.error(f"搜索播放失败: {e}", exc_info=True)
-            return {"status": "error", "message": f"操作失败: {str(e)}"}
+            logger.error(f"Gagal mencari/memutar musik: {e}", exc_info=True)
+            return {"status": "error", "message": f"Gagal memutar lagu: {str(e)}"}
 
     async def get_lyrics(self) -> dict:
         if not self.lyrics:

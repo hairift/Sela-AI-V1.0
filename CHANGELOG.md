@@ -10,6 +10,75 @@ Catatan rilis di GitHub diambil dari bagian versi yang sesuai di berkas ini
 
 ---
 
+## [1.0.1] - 2026-12-03
+
+**Pembaruan fitur interaktif, data resmi 15 situs UCIC, dan perbaikan fungsionalitas menyeluruh: mode suara otomatis hands-free dengan saklar di Pengaturan, pencarian & pemutar YouTube inline di ruang chat, perbaikan pemutar musik & berita UCIC/umum, logo UCIC pada bilah navigasi, serta perbaikan kontras Dark Mode.**
+
+### Ditambahkan
+
+- **Mode percakapan suara otomatis (Hands-Free) & saklar Pengaturan**
+  (`src/utils/config_manager.py`, `src/plugins/ui_session.py`, `src/ui/web/bridge.py`,
+  `src/ui/web/server.py`, `webui/src/lib/useSelaBridge.js`, `webui/src/components/Settings.jsx`):
+  - Klik mikrofon satu kali untuk merekam, otomatis terkirim saat pengguna diam,
+    menunggu SELA selesai berbicara (TTS), lalu membuka kembali mikrofon secara
+    otomatis hingga pengguna mengklik berhenti; tetap mati saat aplikasi baru dibuka.
+  - Saklar **Percakapan Suara Otomatis (Hands-Free)** tersedia di **Pengaturan > Suara & Mikrofon**
+    (`SYSTEM_OPTIONS.AUTO_CONVERSATION` / `/api/config` `autoConversation`) agar
+    pengguna dapat mengaktifkan atau menonaktifkannya kapan saja.
+- **Pencarian & Pemutar YouTube inline di chat**
+  (`src/mcp/tools/websearch/service.py`, `src/mcp/tools/websearch/register.py`,
+  `src/ui/web/server.py`, `webui/src/components/ChatBubble.jsx`):
+  - Alat MCP `cari_youtube` mengembalikan tautan resmi `https://www.youtube.com/watch?v=...`
+    untuk topik yang diminta (mis. profil atau sarana prasarana UCIC).
+  - `ChatBubble.jsx` otomatis merender kartu **Pemutar YouTube** inline (`youtube-nocookie.com/embed/...`)
+    dengan header `Referrer-Policy: strict-origin-when-cross-origin` dari `SelaWebServer`
+    agar video dapat langsung diputar di dalam percakapan.
+- **Pembaruan menyeluruh basis pengetahuan 15 portal resmi UCIC**
+  (`src/data/ucic_dataset.json`, `src/mcp/tools/kampus/rag.py`, `service.py`, `register.py`):
+  - Pengambilan data nyata (*web scraping*) dari 15 portal resmi UCIC termasuk `cic.ac.id`,
+    `pmb.cic.ac.id`, Wikipedia UCIC, `simantu.cic.ac.id`, `my.cic.ac.id/portal/mahasiswa/`,
+    `pustaka.cic.ac.id` (katalog SLiMS MODS XML + pencari langsung `_cari_pustaka_live`),
+    `sidata.cic.ac.id`, `sinergi.cic.ac.id`, `digitalcenter.cic.ac.id/hki/`,
+    `alumni.cic.ac.id`, `siputra.cic.ac.id`, `lppm.cic.ac.id`, `karirakademi.id`,
+    `fakultasucic.cic.ac.id`, dan `journal.cic.ac.id`.
+  - Penambahan informasi program studi S2 **Magister Manajemen** beserta daftar dosennya,
+    struktur organisasi terbaru, jurnal, HKI, karier, serta peminjaman ruang SIPUTRA.
+
+### Diperbaiki
+
+- **Pemutar musik sekarang benar-benar memutar audio**
+  (`pyproject.toml`, `requirements.txt`, `src/mcp/tools/music/online_search.py`,
+  `download.py`, `playback.py`, `music_player.py`, `register.py`):
+  - Menambahkan `yt-dlp>=2025.1.0` untuk pencarian & resolusi URL audio real-time
+    dengan cadangan API Kuwo serta pra-resolusi aliran lagu sebelum melaporkan status berhasil.
+  - Audio didekode lewat FFmpeg langsung ke antrean PCM `AudioCodec` tanpa lagi mengklaim
+    berhasil saat aliran audio kosong.
+- **Fitur berita kini berfungsi dan dipisah antara berita UCIC vs berita umum**
+  (`src/mcp/tools/websearch/service.py`, `register.py`):
+  - `cari_berita` kini memisahkan berita internal kampus UCIC (`cic.ac.id/berita`,
+    `simantu.cic.ac.id/spmi-ucic/berita`, `lppm.cic.ac.id/berita` plus cadangan offline)
+    dan berita umum/Indonesia (Google News RSS & Antara News RSS).
+- **Pembersihan data dosen & informasi biaya kampus** (`src/data/ucic_dataset.json`, `docs/`):
+  - Menghapus seluruh entri dan referensi nama dosen almarhum Bpk. Kusnadi di dataset,
+    pustaka, kode, dan dokumentasi.
+  - Menghapus angka biaya spesifik per program studi (mis. Teknik Informatika dan prodi lainnya)
+    dan mengarahkan seluruh pertanyaan biaya kuliah ke Customer Service / Admin PMB UCIC
+    (`WhatsApp 0812 1670 0519` atau `https://pmb.cic.ac.id`).
+- **Sinkronisasi warna Dark Mode pada gelembung percakapan**
+  (`webui/src/components/ChatBubble.jsx`, `webui/src/App.jsx`, `webui/src/index.css`):
+  - Menghapus `transition-colors` asimetris pada wadah gelembung pesan dan mematikan transisi CSS
+    sesaat ketika tema berpindah (`tema-sedang-ganti`) sehingga latar gelembung `#131b2e` dan
+    teks tebal putih berubah serempak tanpa pernah menghasilkan teks putih di atas latar putih.
+
+### Diperbarui
+
+- Logo bilah navigasi (`Navbar.jsx`) dan favicon kini menggunakan lambang resmi UCIC (`logo-ucic.png`)
+  menggantikan lencana teks `SL`.
+- Teks bantuan kontrol suara pada layar potret diringkas agar tidak terpotong di lebar 430 px,
+  dan seluruh tangkapan layar di `docs/tangkapan-layar/` beserta dokumentasi rilis telah diperbarui.
+
+---
+
 ## [1.0.0] - 2026-12-03
 
 **Rilis dasar baru SELA AI V1.0 untuk Universitas Catur Insan Cendekia (UCIC):

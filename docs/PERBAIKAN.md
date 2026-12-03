@@ -23,6 +23,9 @@ beserta perbaikan yang sudah diterapkan.
 | L3 | Linux: Opus gagal dimuat | Arsitektur library tidak cocok (mis. `x64` di `arm64`) | Dikenali otomatis |
 | L4 | Linux/macOS: sulit tahu penyebab galat | Tidak ada alat diagnostik | Ditambah `--doctor` |
 | L5 | Linux Wayland: tangkapan layar gagal | Hanya mengandalkan utilitas X11 | Ditambah `grim`, `spectacle`, dan `xfce4-screenshooter` |
+| F1 | Fitur musik mengklaim sedang memutar tetapi suara tidak keluar | Endpoint API musik bawaan mati / gagal tanpa pra-verifikasi aliran sebelum mengembalikan pesan sukses ke LLM | Diperbaiki di `v1.0.1` (`yt-dlp>=2025.1.0` + cadangan Kuwo + pra-resolusi aliran sebelum lapor sukses) |
+| F2 | Fitur berita kosong atau mencampur berita umum dengan informasi internal UCIC | Tidak ada pengurai feed berita UCIC dan berita umum Indonesia di `websearch` | Diperbaiki di `v1.0.1` (memisah portal berita UCIC `cic.ac.id`/`simantu`/`lppm` vs Google News RSS & Antara News RSS + `cari_youtube` inline player) |
+| U1 | Gelembung chat putih dengan teks tebal putih saat beralih ke Dark Mode pada perangkat lambat / SwiftShader | `ChatBubble` memiliki `transition-colors` sementara elemen `<strong>` di dalamnya tidak, sehingga perubahan warna tertinggal tidak sinkron | Diperbaiki di `v1.0.1` (penyelarasan transisi tema atomik `tema-sedang-ganti` + menghapus `transition-colors` asimetris di `ChatBubble`) |
 | M1 | macOS: dukungan bundel & pintasan global | Belum ada konfigurasi DMG serta `CFRunLoopRun` / stop coroutine belum aman | Diperbaiki (`CFRunLoop` di thread khusus + `wrap_future` + DMG x64/arm64) |
 | A1 | Suara kode aktivasi berbahasa Mandarin | `side_effects.py` mengunci `locale="zh-CN"` | Diperbaiki -> `id-ID` |
 | A2..A4 | Teks Mandarin di alur aktivasi, log windowed non-UTF8 | Belum diterjemahkan & `StreamHandler(None)` | Diperbaiki |

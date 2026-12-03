@@ -32,7 +32,7 @@ pywebview>=5.0
 # Pencarian musik global. Katalog Kuwo (layanan Tiongkok) hampir tidak
 # memuat lagu Indonesia, sehingga permintaan seperti "putar lagu Sheila On 7"
 # selalu gagal. yt-dlp mencari lewat YouTube sebagai cadangan.
-yt-dlp>=2024.8.6
+yt-dlp>=2025.1.0
 
 # --- AI / ML ---
 openai>=1.0.0

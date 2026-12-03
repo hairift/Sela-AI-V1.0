@@ -26,7 +26,9 @@ class SessionActions:
         self._cmd = cmd
         self._ui = presenter
         self._manual_recording = False
-        self._auto_mode = False
+        self._auto_mode = bool(
+            ctx.get_config().get_config("SYSTEM_OPTIONS.AUTO_CONVERSATION", False)
+        )
         # 自动模式下是否已经开始对话（按钮显示「停止对话」）
         self._auto_session_active = False
 
@@ -53,7 +55,28 @@ class SessionActions:
         bus.on(Events.UI_QUIT_REQUEST, self.request_shutdown)
         bus.on(Events.UI_AUTO_CONNECT, self.auto_connect)
         bus.on(Events.UI_READY_REQUEST, self.siap_siaga)
+        bus.on(Events.CONFIG_CHANGED, self._on_config_changed)
+        self._ui.set_auto_mode(self._auto_mode)
         logger.info("SessionActions 已订阅 UI 用户操作事件")
+
+    async def _on_config_changed(self, _data=None) -> None:
+        """Sinkronkan mode percakapan otomatis saat pengguna mengubah Setelan."""
+        baru = bool(
+            self._ctx.get_config().get_config("SYSTEM_OPTIONS.AUTO_CONVERSATION", True)
+        )
+        if baru == self._auto_mode:
+            self._ui.set_auto_mode(self._auto_mode)
+            return
+        self._auto_mode = baru
+        if not self._auto_mode and self._auto_session_active:
+            await self._stop_auto_session()
+        if self._auto_mode and self._manual_recording:
+            self._manual_recording = False
+        self._ui.set_auto_mode(self._auto_mode)
+        logger.info(
+            "SessionActions: mode percakapan otomatis -> %s",
+            "aktif" if self._auto_mode else "manual",
+        )
 
     async def auto_connect(self, _data=None) -> None:
         """Sambungkan protokol TANPA membuka mikrofon.

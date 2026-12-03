@@ -256,8 +256,10 @@ class WebViewManager(ViewPort):
         self._fire({"t": "button_text", "text": text})
 
     def set_auto_mode(self, auto_mode: bool) -> None:
-        self._auto_mode = bool(auto_mode)
-        self._fire({"t": "auto_mode", "autoMode": bool(auto_mode)})
+        val = bool(auto_mode)
+        self._auto_mode = val
+        self.bridge._snapshot["autoMode"] = val
+        self._fire({"t": "auto_mode", "autoMode": val})
 
     def is_auto_mode(self) -> bool:
         return self._auto_mode

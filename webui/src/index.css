@@ -99,3 +99,10 @@
 .safe-bottom {
   padding-bottom: max(env(safe-area-inset-bottom), 0px);
 }
+
+/* Matikan transisi CSS sesaat ketika berpindah tema agar tidak ada elemen setengah-gelap. */
+html.tema-sedang-ganti *,
+html.tema-sedang-ganti *::before,
+html.tema-sedang-ganti *::after {
+  transition: none !important;
+}

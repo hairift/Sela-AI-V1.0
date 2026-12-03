@@ -67,6 +67,7 @@ class ConfigManager:
             "CLIENT_ID": None,
             "DEVICE_ID": None,
             "WINDOW_SIZE_MODE": "default",
+            "AUTO_CONVERSATION": True,
             "NETWORK": {
                 "OTA_VERSION_URL": "https://api.tenclass.net/xiaozhi/ota/",
                 "WEBSOCKET_URL": None,

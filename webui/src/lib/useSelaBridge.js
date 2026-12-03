@@ -95,9 +95,11 @@ export default function useSelaBridge() {
   // pengguna benar-benar sempat melihat apa yang dikerjakan SELA.
   const timerAlat = useRef(null)
   // Menandai apakah mikrofon sedang merekam (klik pertama = mulai,
-  // klik kedua = berhenti dan kirim).
+  // klik kedua = berhenti dan kirim pada mode manual, atau mulai/henti sesi
+  // percakapan berkelanjutan pada mode hands-free).
   const merekamRef = useRef(false)
   const modeOtomatisRef = useRef(false)
+  const sesiOtomatisRef = useRef(false)
 
   useEffect(() => {
     modeOtomatisRef.current = modeOtomatis
@@ -180,17 +182,40 @@ export default function useSelaBridge() {
 
         case 'state':
           setStateAvatar(PETA_STATE[data.state] || 'idle')
-          if (data.state === 'speaking') selesaiMenunggu()
-          if (data.state === 'idle' && merekamRef.current && !modeOtomatisRef.current) {
-            // Jangan biarkan tombol rekam menggantung bila sesi ditutup server
-            merekamRef.current = false
-            setMerekam(false)
+          if (data.state === 'speaking') {
+            selesaiMenunggu()
+            if (merekamRef.current) {
+              merekamRef.current = false
+              setMerekam(false)
+            }
+          } else if (data.state === 'listening' && modeOtomatisRef.current && sesiOtomatisRef.current) {
+            // Mode hands-free: setelah AI selesai bicara, mikrofon aktif lagi otomatis.
+            selesaiMenunggu()
+            if (!merekamRef.current) {
+              merekamRef.current = true
+              setMerekam(true)
+            }
+          } else if (data.state === 'idle') {
+            sesiOtomatisRef.current = false
+            if (merekamRef.current) {
+              // Jangan biarkan tombol rekam menggantung bila sesi ditutup server
+              merekamRef.current = false
+              setMerekam(false)
+            }
           }
           break
 
         case 'chat':
           tambahPesan(data.role === 'user' ? 'user' : 'assistant', data.text)
-          if (data.role !== 'user') {
+          if (data.role === 'user') {
+            if (modeOtomatisRef.current && sesiOtomatisRef.current) {
+              tandaiMenunggu()
+              if (merekamRef.current) {
+                merekamRef.current = false
+                setMerekam(false)
+              }
+            }
+          } else {
             selesaiMenunggu()
             // Jawaban sudah mulai mengalir: papan langkah alat disembunyikan,
             // tetapi ditahan ~1,5 detik dulu agar tidak berkedip hilang.
@@ -247,7 +272,10 @@ export default function useSelaBridge() {
           break
 
         case 'auto_mode':
-          if (typeof data.autoMode === 'boolean') setModeOtomatis(data.autoMode)
+          if (typeof data.autoMode === 'boolean') {
+            setModeOtomatis(data.autoMode)
+            if (!data.autoMode) sesiOtomatisRef.current = false
+          }
           break
 
         case 'lip':
@@ -258,7 +286,7 @@ export default function useSelaBridge() {
           break
       }
     },
-    [tambahPesan, selesaiMenunggu],
+    [tambahPesan, tandaiMenunggu, selesaiMenunggu],
   )
 
   useEffect(() => {
@@ -270,6 +298,7 @@ export default function useSelaBridge() {
           setStatusTeks('Menyambung ke aplikasi SELA…')
           setAiTerhubung(false)
           setStateAvatar('idle')
+          sesiOtomatisRef.current = false
           merekamRef.current = false
           setMerekam(false)
         } else {
@@ -288,7 +317,24 @@ export default function useSelaBridge() {
         bridgeRef.current?.sendText(teks)
       },
       rekamToggle: () => {
-        // Saat menghentikan rekaman, pertanyaan ikut terkirim -> mulai menunggu.
+        if (modeOtomatisRef.current) {
+          // Mode hands-free: klik sekali untuk mulai sesi otomatis (hening = kirim,
+          // selesai TTS = lanjut dengar lagi); klik lagi untuk menghentikan sesi.
+          if (sesiOtomatisRef.current || merekamRef.current) {
+            sesiOtomatisRef.current = false
+            merekamRef.current = false
+            setMerekam(false)
+            selesaiMenunggu()
+            bridgeRef.current?.autoStart()
+          } else {
+            sesiOtomatisRef.current = true
+            merekamRef.current = true
+            setMerekam(true)
+            bridgeRef.current?.autoStart()
+          }
+          return
+        }
+        // Saat menghentikan rekaman manual, pertanyaan ikut terkirim -> mulai menunggu.
         if (merekamRef.current) tandaiMenunggu()
         merekamRef.current = !merekamRef.current
         // Rekaman hanya boleh terlihat "hidup" setelah pengguna benar-benar
