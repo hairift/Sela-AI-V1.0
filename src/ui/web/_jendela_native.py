@@ -19,16 +19,21 @@ import os
 import sys
 
 
-def main() -> int:
-    if len(sys.argv) < 4:
-        print("pemakaian: _jendela_native.py <url> <judul> <berkas-penanda> [lebar] [tinggi]")
+def main(argv: list[str] | None = None) -> int:
+    params = list(sys.argv[1:] if argv is None else argv)
+    if len(params) < 3:
+        print(
+            "pemakaian: _jendela_native.py <url> <judul> <berkas-penanda> "
+            "[lebar] [tinggi] [fullscreen]"
+        )
         return 2
 
-    url = sys.argv[1]
-    judul = sys.argv[2]
-    penanda = sys.argv[3]
-    lebar = int(sys.argv[4]) if len(sys.argv) > 4 else 1280
-    tinggi = int(sys.argv[5]) if len(sys.argv) > 5 else 800
+    url = params[0]
+    judul = params[1]
+    penanda = params[2]
+    lebar = int(params[3]) if len(params) > 3 else 1280
+    tinggi = int(params[4]) if len(params) > 4 else 800
+    fullscreen = len(params) > 5 and str(params[5]).strip() in ("1", "true", "True")
 
     def tulis(isi: str) -> None:
         try:
@@ -43,9 +48,18 @@ def main() -> int:
         tulis(f"gagal:impor:{e}")
         return 3
 
+    # Potret (kios) memakai batas minimum vertikal agar tidak dipaksa melebar.
+    min_sz = (360, 640) if lebar < tinggi else (880, 560)
+
     try:
         jendela = webview.create_window(
-            judul, url, width=lebar, height=tinggi, min_size=(900, 600)
+            judul,
+            url,
+            width=lebar,
+            height=tinggi,
+            min_size=min_sz,
+            fullscreen=fullscreen,
+            background_color="#0f172a",
         )
     except Exception as e:  # pragma: no cover
         tulis(f"gagal:buat:{e}")
@@ -53,8 +67,7 @@ def main() -> int:
 
     # Penanda "siap" hanya ditulis setelah HALAMAN SELESAI DIMUAT, bukan sekadar
     # setelah loop GUI hidup. Bila runtime WebView2 rusak, jendela tetap terbuka
-    # tetapi kosong dan peristiwa ini tidak pernah terjadi — itulah yang dulu
-    # membuat pengguna menatap jendela putih.
+    # tetapi kosong dan peristiwa ini tidak pernah terjadi.
     def saat_selesai_muat() -> None:
         tulis("siap")
 
@@ -63,7 +76,19 @@ def main() -> int:
     except Exception:
         pass
 
+    start_kwargs: dict = {}
     try:
+        from src.utils.resource_finder import get_assets_dir
+
+        ikon = get_assets_dir() / "icon.png"
+        if ikon.is_file():
+            start_kwargs["icon"] = str(ikon)
+    except Exception:
+        pass
+
+    try:
+        webview.start(**start_kwargs)
+    except TypeError:
         webview.start()
     except Exception as e:  # pragma: no cover
         tulis(f"gagal:mulai:{e}")

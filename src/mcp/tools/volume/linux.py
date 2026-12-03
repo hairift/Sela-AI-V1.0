@@ -61,6 +61,13 @@ class LinuxVolumeBackend:
 
     def _get_pactl(self) -> int:
         try:
+            result = _run_command(["pactl", "get-sink-volume", "@DEFAULT_SINK@"])
+            if result and result.returncode == 0:
+                match = re.search(r"(\d+)%", result.stdout)
+                if match:
+                    volume = int(match.group(1))
+                    logger.debug(f"pactl获取默认输出音量成功: {volume}%")
+                    return volume
             result = _run_command(["pactl", "list", "sinks"])
             if result and result.returncode == 0:
                 for line in result.stdout.split("\n"):
@@ -132,30 +139,26 @@ class LinuxVolumeBackend:
 
     def _get_amixer(self) -> int:
         try:
-            result = _run_command(["amixer", "get", "Master"])
-            if result and result.returncode == 0:
-                match = re.search(r"\[(\d+)%\]", result.stdout)
-                if match:
-                    volume = int(match.group(1))
-                    logger.debug(f"amixer获取音量成功: {volume}%")
-                    return volume
-                logger.warning(f"amixer输出格式无法解析: {result.stdout}")
-            else:
-                logger.warning(
-                    f"amixer命令执行失败: {result.returncode if result else 'None'}"
-                )
+            for control in ("Master", "PCM", "Speaker", "Headphone"):
+                result = _run_command(["amixer", "get", control])
+                if result and result.returncode == 0:
+                    match = re.search(r"\[(\d+)%\]", result.stdout)
+                    if match:
+                        volume = int(match.group(1))
+                        logger.debug(f"amixer ({control}) 获取音量成功: {volume}%")
+                        return volume
+            logger.warning("amixer 未找到可用的音量控制通道")
         except Exception as e:
             logger.warning(f"通过amixer获取音量失败: {e}", exc_info=True)
         return DEFAULT_VOLUME
 
     def _set_amixer(self, volume: int) -> None:
         try:
-            result = _run_command(["amixer", "sset", "Master", f"{volume}%"])
-            if result and result.returncode == 0:
-                logger.debug(f"amixer设置音量成功: {volume}%")
-            else:
-                logger.warning(
-                    f"amixer设置音量失败: {result.returncode if result else 'None'}"
-                )
+            for control in ("Master", "PCM", "Speaker", "Headphone"):
+                result = _run_command(["amixer", "sset", control, f"{volume}%"])
+                if result and result.returncode == 0:
+                    logger.debug(f"amixer ({control}) 设置音量成功: {volume}%")
+                    return
+            logger.warning("amixer 设置音量失败：无可用控制通道")
         except Exception as e:
             logger.warning(f"通过amixer设置音量失败: {e}", exc_info=True)

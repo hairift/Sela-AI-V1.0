@@ -5,6 +5,13 @@ import os
 import signal
 import sys
 
+# Mode anak jendela native (pywebview): dijalankan dari launcher baik dari
+# sumber maupun paket terpaket (PyInstaller) sebelum memuat konfigurasi/server.
+if len(sys.argv) >= 2 and sys.argv[1] == "--jendela-native":
+    from src.ui.web._jendela_native import main as _jendela_native_main
+
+    raise SystemExit(_jendela_native_main(sys.argv[2:]))
+
 # Windows: 强制 C/C++ 运行时使用 UTF-8，解决 sherpa-onnx 读取声调拼音文件乱码
 if sys.platform == "win32":
     os.environ["PYTHONIOENCODING"] = "utf-8"

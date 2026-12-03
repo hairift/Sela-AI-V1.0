@@ -156,8 +156,10 @@ class ConfigManager:
         "AUDIO_DEVICES": {
             "input_device_id": None,
             "input_device_name": None,
+            "input_device_mode": "system_default",
             "output_device_id": None,
             "output_device_name": None,
+            "output_device_mode": "system_default",
             "input_sample_rate": None,
             "output_sample_rate": None,
             "input_channels": None,

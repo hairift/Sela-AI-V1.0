@@ -221,11 +221,15 @@ class MqttProtocol(Protocol):
             if rc == 0:
                 logger.info("已连接到MQTT服务器")
                 self._last_activity_time = time.time()
-                self.loop.call_soon_threadsafe(lambda: connect_future.set_result(True))
+                self.loop.call_soon_threadsafe(
+                    lambda: None if connect_future.done() else connect_future.set_result(True)
+                )
             else:
                 logger.error(f"连接MQTT服务器失败，返回码: {rc}")
                 self.loop.call_soon_threadsafe(
-                    lambda: connect_future.set_exception(
+                    lambda: None
+                    if connect_future.done()
+                    else connect_future.set_exception(
                         Exception(f"连接MQTT服务器失败，返回码: {rc}")
                     )
                 )
@@ -245,6 +249,7 @@ class MqttProtocol(Protocol):
                 else:
                     logger.warning(f"MQTT连接异常断开，返回码: {rc}")
 
+                self._last_disconnect_clean = bool(rc == 0)
                 was_connected = self.connected
                 self.connected = False
 
@@ -260,6 +265,7 @@ class MqttProtocol(Protocol):
                     rc != 0
                     and not self._is_closing
                     and self._auto_reconnect_enabled
+                    and not self._is_reconnecting
                     and self._reconnect_attempts < self._max_reconnect_attempts
                 ):
                     self._schedule_coro(
@@ -272,7 +278,7 @@ class MqttProtocol(Protocol):
                             self._on_audio_channel_closed(),
                             name="audio_channel_closed",
                         )
-                    if rc != 0 and self._on_network_error:
+                    if rc != 0 and self._on_network_error and not self._is_reconnecting:
                         error_msg = f"MQTT连接断开: {rc}"
                         if (
                             self._auto_reconnect_enabled
@@ -334,7 +340,7 @@ class MqttProtocol(Protocol):
                 await asyncio.wait_for(self.server_hello_event.wait(), timeout=10.0)
             except asyncio.TimeoutError:
                 logger.error("等待服务器hello消息超时")
-                if self._on_network_error:
+                if self._on_network_error and not self._is_reconnecting:
                     await self._on_network_error("等待响应超时")
                 return False
 
@@ -342,6 +348,7 @@ class MqttProtocol(Protocol):
                 self._udp.start()
                 self.connected = True
                 self._reconnect_attempts = 0
+                self._last_disconnect_clean = False
 
                 if self._on_connection_state_changed:
                     self._on_connection_state_changed(True, "连接成功")
@@ -349,13 +356,13 @@ class MqttProtocol(Protocol):
                 return True
             except Exception as e:
                 logger.error(f"创建UDP套接字失败: {e}", exc_info=True)
-                if self._on_network_error:
+                if self._on_network_error and not self._is_reconnecting:
                     await self._on_network_error(f"创建UDP连接失败: {e}")
                 return False
 
         except Exception as e:
             logger.error(f"连接MQTT服务器失败: {e}", exc_info=True)
-            if self._on_network_error:
+            if self._on_network_error and not self._is_reconnecting:
                 await self._on_network_error(f"连接MQTT服务器失败: {e}")
             return False
 
@@ -456,7 +463,9 @@ class MqttProtocol(Protocol):
 
     async def close_audio_channel(self):
         self._is_closing = True
+        self._last_disconnect_clean = True
         try:
+            await self._cancel_monitor_task()
             if self.session_id:
                 goodbye_msg = {"type": "goodbye", "session_id": self.session_id}
                 await self.send_text(json.dumps(goodbye_msg))

@@ -129,8 +129,21 @@ class WebViewManager(ViewPort):
 
         # Buka jendela di thread terpisah agar tidak memblokir loop asyncio.
         kiosk = os.environ.get("SELA_KIOSK") == "1"
+        loop = asyncio.get_running_loop()
+
+        def _saat_jendela_tutup() -> None:
+            if not self._running or os.environ.get("SELA_KEEP_ALIVE") == "1":
+                return
+            try:
+                logger.info("WebViewManager: jendela aplikasi ditutup pengguna -> keluar bersih")
+                asyncio.run_coroutine_threadsafe(
+                    self._bus.emit(Events.UI_QUIT_REQUEST), loop
+                )
+            except Exception:
+                pass
+
         try:
-            await asyncio.get_running_loop().run_in_executor(
+            await loop.run_in_executor(
                 None,
                 lambda: open_ui(
                     url,
@@ -138,6 +151,7 @@ class WebViewManager(ViewPort):
                     width=_WIN_W,
                     height=_WIN_H,
                     kiosk=kiosk,
+                    on_window_closed=_saat_jendela_tutup,
                 ),
             )
         except Exception as e:
@@ -170,6 +184,9 @@ class WebViewManager(ViewPort):
         if codec is None:
             return
         try:
+            dev_cfg = getattr(codec, "device_config", None)
+            if dev_cfg is not None:
+                self.bridge.set_output_sample_rate(getattr(dev_cfg, "output_sample_rate", None))
             codec.add_output_listener(self.bridge.feed_output_audio)
             self._codec = codec
             logger.info("WebViewManager: pendengar audio output terpasang (lipsync aktif)")

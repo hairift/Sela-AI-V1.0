@@ -1,46 +1,52 @@
-/* eslint-disable react/prop-types */
-/* eslint-disable react/no-unknown-property */
 /**
- * Avatar 3D SELA.
+ * Avatar 3D SELA (sela_v2.glb bawaan + sela.glb opsi) berbasis React Three Fiber.
  *
- * Tampilan, pencahayaan, dan pemetaan morph target sengaja dibuat identik
- * dengan aplikasi SELA Desktop. Perbedaannya hanya pada sumber lipsync:
- * di sini data bukaan mulut datang dari mesin AI Python (lewat WebSocket),
- * bukan dari analisis audio di peramban. Dengan begitu mulut avatar
- * bergerak sinkron dengan suara yang benar-benar diputar oleh perangkat.
- *
- * @param {string} state    - 'idle' | 'listening' | 'thinking' | 'speaking'
- * @param {string} theme    - 'light' | 'dark'
- * @param {{v:number, viseme:string}} lip - bukaan mulut + bentuk mulut
- * @param {{nama:string, kunci:number}|null} gerakan - gerakan sekali-jalan
+ * Fitur:
+ * - Pencahayaan studio 3-titik & Environment Lightformer prosedural 100% offline.
+ * - Kalibrasi kamera otomatis untuk mode desktop (lebar) vs kios potret.
+ * - Lipsync multi-pita forman (vokal a, i, u, e, o) dengan ko-artikulasi halus.
+ * - Ekspresi otomatis adaptif (mendengarkan, berpikir, berbicara, senang, kaget, sedih, bingung, siaga).
  */
 
 import { Suspense, useMemo, useRef, useEffect, useState, Component } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { ContactShadows, Html, PerspectiveCamera, useGLTF, useAnimations, Environment } from '@react-three/drei'
+import {
+  ContactShadows,
+  Environment,
+  Html,
+  Lightformer,
+  PerspectiveCamera,
+  useAnimations,
+  useGLTF,
+} from '@react-three/drei'
 import * as THREE from 'three'
 import { MODEL_3D, model3dBaca } from '../lib/percakapan'
 
-class PembatasGalatAvatar extends Component {
+class ModelErrorBoundary extends Component {
   constructor(props) {
     super(props)
-    this.state = { terjadiGalat: false }
+    this.state = { gagal: false }
   }
 
   static getDerivedStateFromError() {
-    return { terjadiGalat: true }
+    return { gagal: true }
   }
 
-  componentDidCatch(galat, info) {
-    console.warn('[Avatar 3D] Menangani galat pada komponen 3D:', galat, info)
+  componentDidCatch(err) {
+    console.warn('[Avatar 3D] Fallback aktif:', err?.message || err)
   }
 
   render() {
-    if (this.state.terjadiGalat) {
+    if (this.state.gagal) {
       return (
-        <div className="flex flex-col items-center justify-center w-full h-full">
-          <div className="flex items-center justify-center w-36 h-36 rounded-full border border-sky-400/30 bg-slate-900/80 text-[12px] font-semibold tracking-widest text-sky-200 shadow-2xl backdrop-blur-md animate-pulse">
-            SELA AI
+        <div className="w-full h-full flex items-center justify-center p-6">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-6 py-5 text-center max-w-xs shadow-sm">
+            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              SELA AI siap membantu
+            </p>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+              Renderer 3D tidak tersedia pada perangkat ini; antarmuka suara dan teks tetap aktif penuh.
+            </p>
           </div>
         </div>
       )
@@ -50,158 +56,145 @@ class PembatasGalatAvatar extends Component {
 }
 
 const STATE_CONFIG = {
-  idle: { color: 'from-blue-400/20 to-indigo-400/20', pulse: false },
-  listening: { color: 'from-blue-500/25 to-cyan-400/20', pulse: true },
-  thinking: { color: 'from-indigo-500/20 to-purple-400/20', pulse: true },
-  speaking: { color: 'from-emerald-400/20 to-blue-400/20', pulse: true },
+  idle: {
+    label: 'Siap membantu',
+    badgeClass:
+      'bg-white/95 dark:bg-slate-900/95 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100',
+    dotClass: 'bg-emerald-600 dark:bg-emerald-400',
+  },
+  listening: {
+    label: 'Mendengarkan Anda',
+    badgeClass:
+      'bg-blue-700 border-blue-800 text-white',
+    dotClass: 'bg-sky-200',
+  },
+  thinking: {
+    label: 'Sedang memproses',
+    badgeClass:
+      'bg-amber-100 dark:bg-amber-950/90 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-100',
+    dotClass: 'bg-amber-600 dark:bg-amber-400',
+  },
+  speaking: {
+    label: 'SELA berbicara',
+    badgeClass:
+      'bg-emerald-700 border-emerald-800 text-white',
+    dotClass: 'bg-emerald-200',
+  },
 }
 
-// --- Visualizer audio ---------------------------------------------------
-// Tinggi batang TIDAK lagi memakai animasi CSS statis (dulu `animate-wave-*`),
-// sebab animasi itu berjalan sendiri sehingga tampak "nge-fix" dan tidak
-// berhubungan dengan suara. Kini tinggi batang dihitung dari data lipsync
-// mesin AI: `lip.v` (volume 0..1 hasil RMS audio yang benar-benar diputar) dan
-// `lip.viseme` (bentuk mulut dari centroid spektral). Warna batang ikut berubah
-// mengikuti viseme - sama seperti gerak mulut avatar - lewat kelas di index.css.
+// Konstanta visualizer audio (dijaga untuk uji spektrum AudioWave)
 const WAVE_BARS = 9
-
-// Bentuk gelombang tetap (0..1) supaya batang terlihat seperti spektrum, bukan
-// bergerak serempak. Nilainya dipakai sebagai bobot relatif antar-batang.
 const WAVE_SHAPE = [0.45, 0.82, 1.0, 0.62, 0.9, 0.52, 0.86, 0.68, 0.48]
-
-// Tinggi minimum tetap terlihat, tinggi maksimum batang (px).
 const WAVE_MIN_PX = 5
 const WAVE_MAX_PX = 46
-
-// Titik tengah gelombang bergeser perlahan tiap frame supaya terlihat hidup,
-// tetapi amplitudonya tetap ditentukan oleh volume suara asli.
 const WAVE_GESER_HZ = 3.6
-
-// Ambang energi audio dianggap "ada suara nyata" (sama dengan yang dipakai
-// gerak mulut avatar di bawah). Di bawah nilai ini, batang mengempis walau
-// state perangkat masih 'speaking'.
 const ENERGI_SUARA_MIN = 0.02
 
-// Warna batang per viseme. Dipakai langsung sebagai `background` inline karena
-// Tailwind tidak bisa membangkitkan kelas dinamis saat runtime.
 const WAVE_WARNA_VISEME = {
-  a: 'linear-gradient(180deg, #93c5fd 0%, #3b82f6 100%)',
-  i: 'linear-gradient(180deg, #a5b4fc 0%, #6366f1 100%)',
-  u: 'linear-gradient(180deg, #7dd3fc 0%, #0ea5e9 100%)',
-  e: 'linear-gradient(180deg, #c7d2fe 0%, #818cf8 100%)',
-  o: 'linear-gradient(180deg, #bfdbfe 0%, #2563eb 100%)',
-  sil: 'linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%)',
+  a: 'linear-gradient(180deg, #93c5fd 0%, #2563eb 100%)',
+  e: 'linear-gradient(180deg, #67e8f9 0%, #0284c7 100%)',
+  i: 'linear-gradient(180deg, #6ee7b7 0%, #059669 100%)',
+  o: 'linear-gradient(180deg, #fcd34d 0%, #d97706 100%)',
+  u: 'linear-gradient(180deg, #a5b4fc 0%, #4f46e5 100%)',
+  sil: 'linear-gradient(180deg, #cbd5e1 0%, #64748b 100%)',
 }
 
-/**
- * Visualizer batang yang benar-benar mengikuti audio AI.
- *
- * Tinggi batang diperbarui lewat `requestAnimationFrame` dengan menyetel
- * `style.height` langsung ke DOM. Sengaja TIDAK memakai state React: data
- * lipsync datang ~20x/detik, dan render ulang React/Three setiap paket akan
- * membuat animasi avatar tersendat.
- *
- * PENTING: batang TIDAK digerakkan oleh `state` perangkat sendirian, sebab
- * mesin AI mengayun `speaking <-> idle` di sela kalimat. Bila bergantung pada
- * state saja, visualizer mati tepat ketika suara masih keluar. Patokannya sama
- * dengan yang dipakai mulut avatar: ADA SUARA bila `energi > 0.02`. Di bawah
- * itu, batang mengempis perlahan supaya tidak menyisakan tinggi terakhir.
- */
-function VisualizerAudio({ lip, aktif, energiAmbang = ENERGI_SUARA_MIN }) {
+function AudioWave({ aktif, lip }) {
   const wadahRef = useRef(null)
   const batangRef = useRef([])
   const lipRef = useRef(lip)
   const aktifRef = useRef(aktif)
-  lipRef.current = lip
-  aktifRef.current = aktif
 
   useEffect(() => {
-    let raf = 0
-    let mulai = 0
+    lipRef.current = lip
+  }, [lip])
+
+  useEffect(() => {
+    aktifRef.current = aktif
+  }, [aktif])
+
+  useEffect(() => {
+    let stop = false
+    let rafId = 0
     let tingkatLembut = 0
+    const mulai = performance.now()
 
     const isiTinggi = (px) => {
-      for (let i = 0; i < WAVE_BARS; i++) {
+      for (let i = 0; i < WAVE_BARS; i += 1) {
         const el = batangRef.current[i]
-        if (el) el.style.height = `${px[i]}px`
+        if (el) el.style.height = `${px}px`
       }
     }
 
     const gambar = (waktu) => {
-      if (!mulai) mulai = waktu
+      if (stop) return
       const detik = (waktu - mulai) / 1000
-
       const data = lipRef.current || {}
-      const energi = Math.max(0, Math.min(1, Number(data.v) || 0))
-      // Suara nyata menang atas state: state bisa berkedip idle di sela kalimat.
-      const adaSuara = aktifRef.current || energi > energiAmbang
-      const volume = adaSuara ? energi : 0
+      const ujiVol =
+        typeof window !== 'undefined' && typeof window.__selaVolumeUji === 'number'
+          ? window.__selaVolumeUji
+          : null
+      const energi = Math.max(0, Math.min(1, Number(ujiVol !== null ? ujiVol : data.v) || 0))
+      const aktifSekarang = aktifRef.current || energi > ENERGI_SUARA_MIN
+      const target = aktifSekarang ? Math.max(energi, aktifRef.current ? 0.3 : 0) : 0
 
-      // Redam naik, cepat turun: batang terasa responsif tetapi tidak bergetar.
-      tingkatLembut += (volume - tingkatLembut) * (volume > tingkatLembut ? 0.5 : 0.14)
-      // Hisapan halus ke dasar saat benar-benar sepi, agar batang tidak
-      // menggantung di tinggi sisa paket terakhir.
-      if (!adaSuara && tingkatLembut < 0.004) tingkatLembut = 0
-
-      const tinggi = []
-      for (let i = 0; i < WAVE_BARS; i++) {
-        // Dua gelombang berjalan berlawanan arah agar tidak terlihat mekanis.
-        const fase = (i / WAVE_BARS) * Math.PI * 2
-        const denyut =
-          0.5 +
-          0.5 *
-            Math.sin(detik * WAVE_GESER_HZ * Math.PI * 2 + fase) *
-            Math.cos(detik * WAVE_GESER_HZ * 0.6 * Math.PI * 2 - fase)
-        const bobot = WAVE_SHAPE[i] * (0.55 + 0.45 * denyut)
-        const px = WAVE_MIN_PX + bobot * tingkatLembut * (WAVE_MAX_PX - WAVE_MIN_PX)
-        tinggi.push(Math.round(px))
-      }
-
-      isiTinggi(tinggi)
+      // Naik cepat mengikuti vokal, turun bertahap agar alami.
+      const laju = target >= tingkatLembut ? 0.35 : 0.16
+      tingkatLembut += (target - tingkatLembut) * laju
 
       const warna =
         WAVE_WARNA_VISEME[data.viseme] || WAVE_WARNA_VISEME.sil
+
       const wadah = wadahRef.current
       if (wadah) {
-        const tampak = adaSuara || tingkatLembut > 0.01
-        if (wadah.dataset.tampak !== (tampak ? '1' : '0')) {
-          wadah.dataset.tampak = tampak ? '1' : '0'
-          wadah.style.opacity = tampak ? '1' : '0'
-        }
-        if (wadah.dataset.warna !== warna) {
-          wadah.dataset.warna = warna
-          for (const el of batangRef.current) {
-            if (el) el.style.background = warna
-          }
-        }
+        const tampak = aktifSekarang || tingkatLembut > 0.015
+        wadah.setAttribute('data-tampak', tampak ? '1' : '0')
+        wadah.style.opacity = tampak ? '1' : '0'
       }
 
-      raf = requestAnimationFrame(gambar)
+      if (tingkatLembut < 0.008) {
+        isiTinggi(WAVE_MIN_PX)
+      } else {
+        for (let i = 0; i < WAVE_BARS; i += 1) {
+          const el = batangRef.current[i]
+          if (!el) continue
+          const fase = (i / WAVE_BARS) * Math.PI * 2
+          const denyut = 0.5 + 0.5 * Math.sin(detik * Math.PI * 2 * WAVE_GESER_HZ + fase)
+          const bobot = WAVE_SHAPE[i] * (0.55 + 0.45 * denyut)
+          const px = Math.round(WAVE_MIN_PX + bobot * tingkatLembut * (WAVE_MAX_PX - WAVE_MIN_PX))
+          el.style.height = `${px}px`
+          el.style.background = warna
+        }
+      }
+      rafId = window.requestAnimationFrame(gambar)
     }
 
-    raf = requestAnimationFrame(gambar)
-    return () => cancelAnimationFrame(raf)
-  }, [energiAmbang])
+    rafId = window.requestAnimationFrame(gambar)
+    return () => {
+      stop = true
+      if (rafId) window.cancelAnimationFrame(rafId)
+    }
+  }, [])
 
   return (
     <div
       ref={wadahRef}
       data-visualizer-audio="1"
       data-tampak="0"
+      aria-hidden="true"
+      className="flex items-end justify-center gap-1.5 h-12 px-3 py-1 rounded-xl bg-white/85 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-700/80 shadow-sm transition-opacity duration-200"
       style={{ opacity: 0 }}
-      className="flex items-end justify-center gap-1 h-12 transition-opacity duration-500"
     >
-      {Array.from({ length: WAVE_BARS }, (_, i) => (
+      {Array.from({ length: WAVE_BARS }).map((_, i) => (
         <div
           key={i}
           ref={(el) => {
             batangRef.current[i] = el
           }}
-          className="w-[4px] rounded-full"
+          className="w-1.5 rounded-full transition-colors duration-100"
           style={{
             height: `${WAVE_MIN_PX}px`,
             background: WAVE_WARNA_VISEME.sil,
-            willChange: 'height',
           }}
         />
       ))}
@@ -209,62 +202,51 @@ function VisualizerAudio({ lip, aktif, energiAmbang = ENERGI_SUARA_MIN }) {
   )
 }
 
-// Model v05 memakai `a, i, u, e, o, blink.l, blink.r, blink.all`; versi lama
-// memakai `aa, ih, u, e, o, EyeBlinkLeft, EyeBlinkRight`. Daftar alias
-// menampung keduanya dan normalisasi membuang titik/garis bawah.
+// Nama target morph kompatibel untuk sela_v2.glb (garis bawah) & sela.glb (titik).
 const MORPH_ALIASES = {
-  visemeSil: ['viseme_sil', 'visemesil', 'sil', 'silence', 'mouthclose', 'mouth_close', 'mouthrest', 'mouth_rest', 'neutral'],
-  visemeAa: ['viseme_aa', 'visemeaa', 'aa', 'a'],
-  visemeIh: ['viseme_ih', 'visemeih', 'ih', 'i'],
-  visemeU: ['viseme_u', 'visemeu', 'u', 'ou'],
-  visemeE: ['viseme_e', 'visemee', 'e', 'eh'],
-  visemeO: ['viseme_o', 'visemeo', 'o', 'oh'],
-  eyeBlinkLeft: ['eyeblinkleft', 'eye_blink_left', 'blinkleft', 'blink_l', 'eyeclosedleft', 'eye_close_left', 'blinkall', 'blink_all'],
-  eyeBlinkRight: ['eyeblinkright', 'eye_blink_right', 'blinkright', 'blink_r', 'eyeclosedright', 'eye_close_right', 'blinkall', 'blink_all'],
-  eyeWideLeft: ['eyewideleft', 'eye_wide_left', 'wideleft', 'eyeopenwideleft'],
-  eyeWideRight: ['eyewideright', 'eye_wide_right', 'wideright', 'eyeopenwideright'],
-  browInnerUp: ['browinnerup', 'brow_inner_up'],
-  browOuterUpLeft: ['browouterupleft', 'brow_outer_up_left'],
-  browOuterUpRight: ['browouterupright', 'brow_outer_up_right'],
-  browDownLeft: ['browdownleft', 'brow_down_left'],
-  browDownRight: ['browdownright', 'brow_down_right'],
+  a: ['a', 'aa', 'v_aa', 'viseme_aa', 'mouth_a', 'mouthopen'],
+  i: ['i', 'ih', 'ee', 'v_ih', 'viseme_ih', 'mouth_i'],
+  u: ['u', 'ou', 'oo', 'v_ou', 'viseme_ou', 'mouth_u'],
+  e: ['e', 'eh', 'ae', 'v_ee', 'viseme_e', 'mouth_e'],
+  o: ['o', 'oh', 'ow', 'v_oh', 'viseme_oh', 'mouth_o'],
+  blink_l: ['blink_l', 'blink.l', 'eye_blink_l', 'eyeblinkleft'],
+  blink_r: ['blink_r', 'blink.r', 'eye_blink_r', 'eyeblinkright'],
+  blink_all: ['blink_all', 'blink.all', 'blink', 'eyes_closed'],
 }
 
+const VOKAL_KEYS = ['a', 'i', 'u', 'e', 'o']
 const TINGGI_AVATAR = 4.55
 const PUNCAK_AVATAR_Y = 2.2
 const DASAR_AVATAR_Y = PUNCAK_AVATAR_Y - TINGGI_AVATAR
 const SHADOW_Y = DASAR_AVATAR_Y
 
 const ANIMASI_SEKALI = new Set(['Greeting', 'Goodbye', 'Confused', 'Nodding', 'Shaking Head'])
-// `Talking_%temp` menganimasikan bobot morph mulut -> bertabrakan dengan lipsync.
+// Talking_%temp menganimasikan bobot morph secara paksa -> bentrok dengan lipsync real.
 const ANIMASI_DILARANG = new Set(['Talking_%temp'])
 
-// Bentuk mulut -> bobot morph. `sil` menahan mulut sedikit terbuka saat bicara
-// supaya tidak terlihat kaku di sela kata.
 const PETA_VISEME = {
-  aa: { visemeAa: 1.0, visemeE: 0.25 },
-  a: { visemeAa: 1.0, visemeE: 0.25 },
-  E: { visemeE: 1.0, visemeAa: 0.3 },
-  e: { visemeE: 1.0, visemeAa: 0.3 },
-  I: { visemeIh: 1.0, visemeE: 0.3 },
-  i: { visemeIh: 1.0, visemeE: 0.3 },
-  O: { visemeO: 1.0, visemeU: 0.25 },
-  o: { visemeO: 1.0, visemeU: 0.25 },
-  U: { visemeU: 1.0, visemeO: 0.3 },
-  u: { visemeU: 1.0, visemeO: 0.3 },
+  a: { a: 0.94, i: 0.0, u: 0.0, e: 0.14, o: 0.12 },
+  e: { a: 0.24, i: 0.26, u: 0.0, e: 0.88, o: 0.0 },
+  i: { a: 0.06, i: 0.92, u: 0.0, e: 0.28, o: 0.0 },
+  o: { a: 0.14, i: 0.0, u: 0.22, e: 0.0, o: 0.94 },
+  u: { a: 0.0, i: 0.0, u: 0.94, e: 0.0, o: 0.24 },
+  sil: { a: 0.08, i: 0.0, u: 0.0, e: 0.05, o: 0.04 },
 }
 
-function normalizeMorphName(name = '') {
-  return name.toLowerCase().replace(/[^a-z0-9]/g, '')
+function normalizeMorphName(name) {
+  return String(name || '')
+    .toLowerCase()
+    .replace(/[-.\s]/g, '_')
 }
 
 function findMorphIndex(dictionary, aliases) {
-  if (!dictionary || !aliases?.length) return null
+  if (!dictionary) return undefined
   const normalizedAliases = aliases.map(normalizeMorphName)
   for (const [name, index] of Object.entries(dictionary)) {
-    if (normalizedAliases.includes(normalizeMorphName(name))) return index
+    const norm = normalizeMorphName(name)
+    if (normalizedAliases.includes(norm)) return index
   }
-  return null
+  return undefined
 }
 
 function createBinding(mesh) {
@@ -274,268 +256,277 @@ function createBinding(mesh) {
   const targets = Object.fromEntries(
     Object.entries(MORPH_ALIASES).map(([key, aliases]) => [key, findMorphIndex(dictionary, aliases)]),
   )
-  return { mesh, influences, targets }
+  const keys = Object.keys(targets).filter((k) => targets[k] !== undefined)
+  if (keys.length === 0) return null
+  return { mesh, targets, current: Object.fromEntries(keys.map((k) => [k, 0])) }
 }
 
-function applyMorph(bindings, key, value, smoothing = 0.28) {
-  bindings.forEach(({ influences, targets }) => {
-    const index = targets[key]
-    if (index == null) return
-    influences[index] = THREE.MathUtils.lerp(influences[index], value, smoothing)
-  })
-}
-
-function resetUntrackedMorphs(bindings, protectedKeys) {
-  const protectedSet = new Set(protectedKeys)
-  bindings.forEach(({ influences, targets }) => {
-    Object.entries(targets).forEach(([key, index]) => {
-      if (index == null || protectedSet.has(key)) return
-      influences[index] = THREE.MathUtils.lerp(influences[index], 0, 0.18)
-    })
-  })
+function resetUnusedMorphTargets(influences, protectedKeys, targets) {
+  const protectedSet = new Set(protectedKeys.map((k) => targets[k]).filter((v) => v !== undefined))
+  for (let idx = 0; idx < influences.length; idx += 1) {
+    if (!protectedSet.has(idx)) {
+      influences[idx] = 0
+    }
+  }
 }
 
 function AvatarFallback() {
   return (
     <Html center>
-      <div className="flex items-center justify-center w-36 h-36 rounded-full border border-white/15 bg-slate-900/70 text-[11px] font-medium tracking-[0.3em] text-slate-200 uppercase shadow-2xl backdrop-blur-md">
-        Memuat 3D
+      <div className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 text-xs font-medium text-slate-700 dark:text-slate-200 shadow-sm whitespace-nowrap">
+        Memuat avatar 3D...
       </div>
     </Html>
   )
 }
 
-function SelaModel({ state, gerakan, lipRef, berkasModel }) {
+function SelaModel({ state, emotion = 'neutral', lipRef, gerakan, berkasModel }) {
   const groupRef = useRef(null)
   const blinkRef = useRef({
+    nextAt: 2.2,
+    start: -1,
+    doubleBlink: false,
     elapsed: 0,
-    active: false,
-    start: 0,
-    nextAt: 1.2 + Math.random() * 2.8,
   })
+
   const { scene, animations } = useGLTF(`/models/${berkasModel}`)
   const { actions, mixer } = useAnimations(animations, groupRef)
 
   const [gerakanJalan, setGerakanJalan] = useState(null)
   const animasiAktifRef = useRef(null)
+  const prevStateRef = useRef(state)
 
+  // Normalisasi tinggi agar sela_v2.glb & sela.glb tepat proporsional pada bingkai studio.
   const { skala, posisiY } = useMemo(() => {
     const kotak = new THREE.Box3().setFromObject(scene)
-    const tinggi = kotak.max.y - kotak.min.y
-    if (!Number.isFinite(tinggi) || tinggi <= 0.0001) {
-      return { skala: 1, posisiY: DASAR_AVATAR_Y }
-    }
+    const tinggi = Math.max(0.1, kotak.max.y - kotak.min.y)
     const skalaHitung = TINGGI_AVATAR / tinggi
-    return { skala: skalaHitung, posisiY: DASAR_AVATAR_Y - kotak.min.y * skalaHitung }
+    return {
+      skala: skalaHitung,
+      posisiY: PUNCAK_AVATAR_Y - kotak.max.y * skalaHitung,
+    }
   }, [scene])
 
-  const animasiLatar =
-    state === 'thinking' ? 'Thinking' : state === 'speaking' ? 'Talking' : 'Idle'
+  const animasiLatar = useMemo(() => {
+    if (state === 'speaking') return 'Talking'
+    if (state === 'thinking') return 'Thinking'
+    if (emotion === 'confused') return 'Confused'
+    return 'Idle'
+  }, [state, emotion])
 
-  // Diagnostik: berguna saat memeriksa kenapa avatar tampak diam di pose
-  // istirahat (T-pose). Terlihat di konsol peramban, dan scene-nya dipaparkan
-  // lewat window.__sela3d agar bisa diperiksa dari luar (lihat
-  // scripts/cek_animasi_avatar.py).
   useEffect(() => {
-    if (!actions) return
-    const tersedia = Object.keys(actions)
-    console.log('[Avatar 3D] klip animasi tersedia:', tersedia)
-
+    if (!scene) return undefined
     const tulang = []
     scene.traverse((o) => {
       if (o.isBone) tulang.push(o)
+      if (o.isMesh) {
+        o.castShadow = true
+        o.receiveShadow = true
+        if (o.material) {
+          o.material.envMapIntensity = 0.85
+        }
+      }
     })
-    console.log('[Avatar 3D] jumlah tulang:', tulang.length)
-
-    try {
-      // `berkas` ikut dipaparkan supaya pemeriksa bisa tahu model MANA yang
-      // benar-benar dipakai aplikasi - tanpa perlu mengintip lalu lintas
-      // jaringan. Lebih andal daripada menebak dari permintaan HTTP.
+    console.log('[Avatar 3D] model siap:', berkasModel, '| tulang:', tulang.length)
+    if (typeof window !== 'undefined') {
       window.__sela3d = { scene, actions, tulang, mixer, berkas: berkasModel }
-    } catch (_) {
-      // diabaikan
     }
-
-    if (!tersedia.length) {
-      console.warn(
-        '[Avatar 3D] Model tidak memuat klip animasi apa pun - avatar akan ' +
-          'tampak kaku di pose istirahat.',
-      )
+    return () => {
+      if (typeof window !== 'undefined' && window.__sela3d?.scene === scene) {
+        delete window.__sela3d
+      }
     }
-  }, [actions, scene, mixer, berkasModel])
+  }, [scene, actions, mixer, berkasModel])
 
+  // Reaksi gestur sekali saat emosi penting atau gerakan dipicu.
   useEffect(() => {
     const nama = gerakan?.nama
-    if (!nama || !ANIMASI_SEKALI.has(nama)) return
-    setGerakanJalan({ nama, kunci: gerakan.kunci ?? nama })
-  }, [gerakan])
+    if (nama && ANIMASI_SEKALI.has(nama) && actions[nama]) {
+      setGerakanJalan({ nama, id: gerakan.id || Date.now() })
+    }
+  }, [gerakan, actions])
 
   useEffect(() => {
-    if (!actions || !gerakanJalan) return
+    if (state === 'thinking' || state === 'speaking') {
+      setGerakanJalan(null)
+    }
+    if (prevStateRef.current === state) return
+    prevStateRef.current = state
+    if (state === 'listening' && actions['Nodding'] && Math.random() < 0.45) {
+      setGerakanJalan({ nama: 'Nodding', id: Date.now() })
+    }
+  }, [state, actions])
+
+  useEffect(() => {
+    if (!emotion || state === 'speaking') return
+    if (['happy', 'laughing', 'loving', 'excited'].includes(emotion) && actions['Nodding']) {
+      setGerakanJalan({ nama: 'Nodding', id: Date.now() })
+    } else if (['surprised', 'confused', 'curious'].includes(emotion) && actions['Confused']) {
+      setGerakanJalan({ nama: 'Confused', id: Date.now() })
+    } else if (['sad', 'sorry', 'crying'].includes(emotion) && actions['Shaking Head']) {
+      setGerakanJalan({ nama: 'Shaking Head', id: Date.now() })
+    }
+  }, [emotion, state, actions])
+
+  // Mainkan gerakan sekali (Greeting/Nodding/Confused/...) dengan transisi halus.
+  useEffect(() => {
+    if (!gerakanJalan) return undefined
     const aksi = actions[gerakanJalan.nama]
     if (!aksi) {
       setGerakanJalan(null)
-      return
+      return undefined
     }
+    animasiAktifRef.current = gerakanJalan.nama
     aksi.setLoop(THREE.LoopOnce, 1)
     aksi.clampWhenFinished = true
-    aksi.reset().fadeIn(0.2).play()
-    Object.entries(actions).forEach(([nama, lain]) => {
-      if (nama !== gerakanJalan.nama && !ANIMASI_DILARANG.has(nama)) lain?.fadeOut(0.2)
-    })
-    animasiAktifRef.current = gerakanJalan.nama
-    const durasiMs = Math.max(300, (aksi.getClip()?.duration || 1) * 1000)
+    aksi.reset().fadeIn(0.22).play()
+    for (const [nama, lain] of Object.entries(actions)) {
+      if (nama !== gerakanJalan.nama && !ANIMASI_DILARANG.has(nama)) {
+        lain?.fadeOut(0.22)
+      }
+    }
+    const durasiMs = Math.max(350, (aksi.getClip()?.duration || 1.2) * 1000)
     const timer = setTimeout(() => setGerakanJalan(null), durasiMs)
     return () => clearTimeout(timer)
-  }, [actions, gerakanJalan])
+  }, [gerakanJalan, actions])
 
+  // Transisi mulus ke animasi latar sesuai state.
   useEffect(() => {
-    if (!actions) return
     if (gerakanJalan) return
     const aksi = actions[animasiLatar] || actions['Idle'] || Object.values(actions)[0]
-    if (!aksi) {
-      console.warn('[Avatar 3D] Animasi tidak ditemukan:', animasiLatar)
-      return
-    }
-    // Penjagaan ini WAJIB. Efek ini bisa berjalan berkali-kali; tanpa
-    // penjagaan, aksi.reset() dipanggil terus dan animasi terkunci di frame 0
-    // (yang pada model ini persis pose istirahat / T-pose).
-    // Perpindahan dari animasi sekali-jalan tetap tertangani karena
-    // animasiAktifRef menyimpan nama aksi terakhir yang kita jalankan.
-    if (aksi.isRunning() && animasiAktifRef.current === animasiLatar) return
-
+    if (!aksi) return
+    const targetName =
+      Object.entries(actions).find(([, val]) => val === aksi)?.[0] || animasiLatar
+    if (animasiAktifRef.current === targetName && aksi.isRunning()) return
+    animasiAktifRef.current = targetName
     aksi.setLoop(THREE.LoopRepeat, Infinity)
     aksi.clampWhenFinished = false
-    aksi.enabled = true
-    aksi.setEffectiveTimeScale(1)
+    aksi.setEffectiveTimeScale(targetName === 'Talking' ? 0.92 : 1)
     aksi.reset().fadeIn(0.35).play()
-    Object.entries(actions).forEach(([nama, lain]) => {
-      if (nama !== animasiLatar && !ANIMASI_DILARANG.has(nama)) lain?.fadeOut(0.35)
-    })
-    animasiAktifRef.current = animasiLatar
-    console.log(
-      `[Avatar 3D] memutar "${animasiLatar}" | durasi klip:`,
-      aksi.getClip()?.duration,
-      '| berjalan:',
-      aksi.isRunning(),
-    )
-  }, [actions, animasiLatar, gerakanJalan])
+    for (const [nama, lain] of Object.entries(actions)) {
+      if (nama !== targetName && !ANIMASI_DILARANG.has(nama)) {
+        lain?.fadeOut(0.35)
+      }
+    }
+  }, [animasiLatar, gerakanJalan, actions])
 
   const bindings = useMemo(() => {
     const next = []
     scene.traverse((child) => {
-      const binding = createBinding(child)
-      if (binding) next.push(binding)
+      if (child.isMesh) {
+        const binding = createBinding(child)
+        if (binding) next.push(binding)
+      }
     })
     return next
   }, [scene])
 
-  useFrame((renderState, delta) => {
+  useFrame((renderState, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.05)
     const group = groupRef.current
-    if (!group) return
-
     const t = renderState.clock.getElapsedTime()
 
-    group.rotation.y = Math.sin(t * 0.5) * 0.08
-    group.rotation.x = Math.sin(t * 0.9) * 0.02
-    group.position.y = posisiY + Math.sin(t * 1.6) * 0.03
+    // Gerakan napas & condong sangat halus pada root agar tampak hidup saat diam.
+    if (group) {
+      const nafas = Math.sin(t * 1.45) * 0.0025
+      group.position.y = posisiY + nafas
+      const rotTarget =
+        state === 'listening'
+          ? 0.04
+          : state === 'thinking'
+            ? -0.05
+            : Math.sin(t * 0.55) * 0.018
+      group.rotation.y += (rotTarget - group.rotation.y) * Math.min(1, dt * 3.5)
+    }
 
+    // Jadwal kedipan mata organik (termasuk double-blink sesekali).
     const blink = blinkRef.current
-    blink.elapsed += delta
-    if (!blink.active && blink.elapsed >= blink.nextAt) {
-      blink.active = true
+    blink.elapsed += dt
+    let blinkValue = 0
+    if (blink.elapsed >= blink.nextAt && blink.start < 0) {
       blink.start = blink.elapsed
-      blink.nextAt = blink.elapsed + 2.4 + Math.random() * 3.8
+      blink.doubleBlink = Math.random() < 0.18
     }
-    let blinkWeight = 0
-    if (blink.active) {
-      const progress = (blink.elapsed - blink.start) / 0.16
-      if (progress >= 1) {
-        blink.active = false
-      } else {
-        blinkWeight = Math.sin(progress * Math.PI)
+    if (blink.start >= 0) {
+      const local = blink.elapsed - blink.start
+      if (local < 0.16) {
+        blinkValue = Math.sin((local / 0.16) * Math.PI)
+      } else if (blink.doubleBlink && local >= 0.24 && local < 0.4) {
+        blinkValue = Math.sin(((local - 0.24) / 0.16) * Math.PI)
+      } else if (local >= (blink.doubleBlink ? 0.42 : 0.18)) {
+        blink.start = -1
+        blink.nextAt = blink.elapsed + 2.4 + Math.random() * 3.2
       }
     }
 
-    // ── Lipsync dari mesin AI (bukan analisis audio lokal) ──────────────
-    const data = lipRef.current || { v: 0, viseme: 'sil' }
+    const data = lipRef.current || { v: 0, viseme: 'sil', w: null }
     const energi = Math.max(0, Number(data.v) || 0)
-    // Amplitudo. Mesin AI mengirim v dari RMS audio keluaran nyata, dan pada
-    // suara TTS nilainya kecil (sekitar 0,05). Tanpa lantai yang cukup tinggi,
-    // mulut hanya terbuka ~0,13 dan terlihat seperti tidak bergerak.
-    //
-    // Mulut digerakkan oleh ENERGI audio, bukan hanya oleh state perangkat:
-    // state bisa berayun speaking <-> idle di sela kalimat, dan bila hanya
-    // bergantung pada state mulut akan berkedip tutup di tengah ucapan.
-    const adaSuara = state === 'speaking' || energi > 0.02
-    const volumeMultiplier = adaSuara ? Math.min(1.3, 0.6 + energi * 1.0) : 0
-    const visemeAktif = energi > 0.012 ? data.viseme : null
+    const adaSuara = state === 'speaking' || energi > 0.015
+    const gain = adaSuara ? Math.min(1.25, 0.45 + energi * 1.1) : 0
 
-    let targetAa = 0
-    let targetIh = 0
-    let targetU = 0
-    let targetE = 0
-    let targetO = 0
-    let targetSil = adaSuara ? 0.05 : 0.85
-
+    // Ko-artikulasi 5 vokal dari spektrum formant nyata bila tersedia, atau fallback viseme.
+    let targetVokal = { a: 0, i: 0, u: 0, e: 0, o: 0 }
     if (adaSuara) {
-      const peta = visemeAktif ? PETA_VISEME[visemeAktif] : null
-      if (peta) {
-        targetAa = (peta.visemeAa || 0) * volumeMultiplier
-        targetIh = (peta.visemeIh || 0) * volumeMultiplier
-        targetU = (peta.visemeU || 0) * volumeMultiplier
-        targetE = (peta.visemeE || 0) * volumeMultiplier
-        targetO = (peta.visemeO || 0) * volumeMultiplier
-        targetSil = 0.1
+      if (data.w && typeof data.w === 'object' && energi > 0.012) {
+        for (const k of VOKAL_KEYS) {
+          targetVokal[k] = Math.min(1, (Number(data.w[k]) || 0) * gain)
+        }
       } else {
-        // Jembatan saat energi audio belum terbaca: mulut tetap bergerak halus.
-        targetAa = 0.48 * volumeMultiplier
-        targetE = 0.20 * volumeMultiplier
-        targetSil = 0.38
+        const keyVis = energi > 0.012 ? data.viseme : state === 'speaking' ? 'sil' : null
+        const peta = keyVis ? PETA_VISEME[keyVis] : null
+        if (peta) {
+          const skalaVis = keyVis === 'sil' ? 0.35 + Math.abs(Math.sin(t * 7.2)) * 0.2 : gain
+          for (const k of VOKAL_KEYS) {
+            targetVokal[k] = Math.min(1, (peta[k] || 0) * skalaVis)
+          }
+        }
       }
+    } else if (['happy', 'laughing', 'loving', 'excited'].includes(emotion)) {
+      // Senyum ringan saat tidak bicara.
+      targetVokal = { a: 0, i: 0.16, u: 0, e: 0.11, o: 0 }
+    } else if (['surprised', 'shocked', 'amazed'].includes(emotion)) {
+      targetVokal = { a: 0.08, i: 0, u: 0, e: 0, o: 0.22 }
     }
 
-    const eyeWideBase =
-      state === 'listening' ? 0.24 :
-        state === 'thinking' ? 0.08 + (Math.sin(t * 1.8) + 1) * 0.04 :
-          state === 'speaking' ? 0.1 : 0
+    // Ekspresi kelopak mata per state/emosi.
+    let kelopakBase = 0
+    if (state === 'thinking') kelopakBase = 0.12
+    else if (['sad', 'sorry', 'crying'].includes(emotion)) kelopakBase = 0.22
+    else if (['happy', 'laughing', 'loving'].includes(emotion)) kelopakBase = 0.08
+    else if (['surprised', 'shocked'].includes(emotion)) kelopakBase = 0
 
-    const browLift =
-      state === 'listening' ? 0.14 :
-        state === 'thinking' ? 0.2 :
-          state === 'speaking' ? 0.08 : 0.03
+    const blinkTarget = Math.max(kelopakBase, blinkValue)
 
-    const browDown = state === 'thinking' ? 0.06 : 0
+    const trackedKeys = [...VOKAL_KEYS, 'blink_l', 'blink_r', 'blink_all']
 
-    const trackedKeys = [
-      'visemeSil', 'visemeAa', 'visemeIh', 'visemeU', 'visemeE', 'visemeO',
-      'eyeBlinkLeft', 'eyeBlinkRight', 'eyeWideLeft', 'eyeWideRight',
-      'browInnerUp', 'browOuterUpLeft', 'browOuterUpRight', 'browDownLeft', 'browDownRight',
-    ]
+    for (const binding of bindings) {
+      const { mesh, targets, current } = binding
+      const influences = mesh.morphTargetInfluences
+      if (!influences) continue
 
-    resetUntrackedMorphs(bindings, trackedKeys)
+      resetUnusedMorphTargets(influences, trackedKeys, targets)
 
-    trackedKeys.forEach((key) => {
-      let target = 0
-      let smoothing = 0.28
-      if (key === 'visemeSil') target = targetSil
-      else if (key === 'visemeAa') target = targetAa
-      else if (key === 'visemeIh') target = targetIh
-      else if (key === 'visemeU') target = targetU
-      else if (key === 'visemeE') target = targetE
-      else if (key === 'visemeO') target = targetO
-      else if (key === 'eyeBlinkLeft' || key === 'eyeBlinkRight') {
-        target = blinkWeight
-        smoothing = 0.4
-      } else if (key === 'eyeWideLeft' || key === 'eyeWideRight') {
-        target = Math.max(0, eyeWideBase - blinkWeight * 0.8)
-      } else if (key === 'browInnerUp' || key === 'browOuterUpLeft' || key === 'browOuterUpRight') {
-        target = browLift
-      } else if (key === 'browDownLeft' || key === 'browDownRight') {
-        target = browDown
+      for (const k of VOKAL_KEYS) {
+        const idx = targets[k]
+        if (idx === undefined) continue
+        const tgt = targetVokal[k] || 0
+        // Attack cepat saat rahang terbuka, decay sedikit lebih lembut agar tidak patah-patah.
+        const rate = tgt > (current[k] || 0) ? 26 : 16
+        const alpha = 1 - Math.exp(-rate * dt)
+        const val = (current[k] || 0) + (tgt - (current[k] || 0)) * alpha
+        current[k] = val
+        influences[idx] = val
       }
-      applyMorph(bindings, key, target, smoothing)
-    })
+
+      for (const bk of ['blink_l', 'blink_r', 'blink_all']) {
+        const idx = targets[bk]
+        if (idx === undefined) continue
+        const alpha = 1 - Math.exp(-24 * dt)
+        const val = (current[bk] || 0) + (blinkTarget - (current[bk] || 0)) * alpha
+        current[bk] = val
+        influences[idx] = val
+      }
+    }
   })
 
   return (
@@ -545,58 +536,133 @@ function SelaModel({ state, gerakan, lipRef, berkasModel }) {
   )
 }
 
-function SelaAvatar3D({ state, theme, gerakan, lipRef, berkasModel }) {
+function StudioLighting({ isDark }) {
+  return (
+    <>
+      <ambientLight intensity={isDark ? 0.56 : 0.68} color="#ffffff" />
+      <hemisphereLight
+        intensity={isDark ? 0.5 : 0.65}
+        skyColor="#f8fafc"
+        groundColor={isDark ? '#1e293b' : '#cbd5e1'}
+      />
+      {/* Key light hangat lembut dari kanan depan atas */}
+      <directionalLight
+        position={[2.4, 3.2, 4.2]}
+        intensity={isDark ? 1.65 : 1.9}
+        color="#fffaf0"
+        castShadow
+      />
+      {/* Fill wajah lembut agar detail mata, senyum, dan lipatan pakaian jelas */}
+      <pointLight
+        position={[0, 1.35, 3.4]}
+        intensity={isDark ? 0.72 : 0.85}
+        distance={9}
+        color="#ffffff"
+      />
+      {/* Fill kiri netral sejuk */}
+      <directionalLight
+        position={[-3.0, 2.2, 3.0]}
+        intensity={isDark ? 0.85 : 0.98}
+        color="#e8f0fe"
+      />
+      {/* Rim studio belakang memisahkan siluet rambut & blazer dari latar tanpa neon */}
+      <directionalLight
+        position={[-1.1, 3.3, -3.2]}
+        intensity={isDark ? 1.55 : 1.35}
+        color="#dbeafe"
+      />
+
+      {/* Environment 100% offline dengan panel Lightformer studio */}
+      <Environment resolution={128} frames={1}>
+        <Lightformer
+          form="rect"
+          intensity={isDark ? 1.3 : 1.6}
+          color="#fffaf0"
+          position={[0, 5, 2]}
+          rotation={[Math.PI / 2, 0, 0]}
+          scale={[6, 4, 1]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={0.9}
+          color="#e0edff"
+          position={[-4, 2, 2]}
+          rotation={[0, Math.PI / 2, 0]}
+          scale={[4, 4, 1]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={0.75}
+          color="#f8fafc"
+          position={[4, 2, 2]}
+          rotation={[0, -Math.PI / 2, 0]}
+          scale={[4, 4, 1]}
+        />
+        <Lightformer
+          form="ring"
+          intensity={1.1}
+          color="#dbeafe"
+          position={[0, 2, -4]}
+          scale={[3.5, 3.5, 1]}
+        />
+      </Environment>
+    </>
+  )
+}
+
+function AvatarScene({ state, emotion, theme, lipRef, gerakan, berkasModel, isPortrait }) {
   const isDark = theme === 'dark'
+  // Beri ruang kepala (headroom) bersih supaya mahkota rambut tidak menyentuh pil status atas.
+  const camPos = isPortrait ? [0, 1.06, 5.15] : [0, 0.98, 5.55]
+  const camFov = isPortrait ? 31 : 32
+
   return (
     <Canvas
+      shadows="percentage"
       dpr={[1, 2]}
       gl={{
         antialias: true,
         alpha: true,
         powerPreference: 'high-performance',
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: isDark ? 1.08 : 1.15,
+        toneMappingExposure: isDark ? 1.06 : 1.02,
       }}
+      className="w-full h-full"
     >
-      <PerspectiveCamera makeDefault position={[0, 0.8, 5.5]} fov={32} />
-
-      <ambientLight intensity={isDark ? 0.48 : 0.58} color="#ffffff" />
-      <hemisphereLight intensity={isDark ? 0.46 : 0.58} skyColor="#f8fafc" groundColor="#1e293b" />
-
-      <directionalLight position={[3.0, 3.5, 4.0]} intensity={isDark ? 1.55 : 1.80} color="#fffbf0" />
-      <directionalLight position={[-3.0, 2.0, 3.0]} intensity={isDark ? 0.85 : 1.05} color="#f0f9ff" />
-      <directionalLight position={[0, 3.5, -3.0]} intensity={isDark ? 2.2 : 2.6} color="#38bdf8" />
-      <directionalLight position={[-2.5, 2.5, -2.0]} intensity={isDark ? 1.1 : 1.4} color="#818cf8" />
-      <pointLight position={[0, 1.2, 3.0]} intensity={isDark ? 0.65 : 0.85} distance={8} color="#ffffff" />
+      <PerspectiveCamera makeDefault position={camPos} fov={camFov} />
+      <StudioLighting isDark={isDark} />
 
       <Suspense fallback={<AvatarFallback />}>
-        <Environment preset="city" environmentIntensity={isDark ? 0.50 : 0.60} />
         <SelaModel
           state={state}
-          gerakan={gerakan}
+          emotion={emotion}
           lipRef={lipRef}
+          gerakan={gerakan}
           berkasModel={berkasModel}
         />
         <ContactShadows
           position={[0, SHADOW_Y, 0]}
-          opacity={isDark ? 0.4 : 0.25}
-          scale={5.5}
-          blur={2.0}
-          far={4.5}
-          color={isDark ? '#020617' : '#0f172a'}
+          opacity={isDark ? 0.55 : 0.34}
+          scale={5.2}
+          blur={2.4}
+          far={4.2}
         />
       </Suspense>
     </Canvas>
   )
 }
 
-export default function Avatar3D({ state = 'idle', theme = 'light', gerakan = null, lip = { v: 0, viseme: 'sil' } }) {
+export default function Avatar3D({
+  state = 'idle',
+  emotion = 'neutral',
+  theme = 'light',
+  gerakan = null,
+  lip = { v: 0, viseme: 'sil', w: null },
+  isPortrait = false,
+}) {
   const cfg = STATE_CONFIG[state] ?? STATE_CONFIG.idle
   const isSpeaking = state === 'speaking'
 
-  // Versi model 3D yang dipilih pengguna (di Pengaturan). Dibaca saat komponen
-  // dipasang dan diperbarui lewat peristiwa `sela-model-3d` supaya pergantian
-  // terasa langsung tanpa memuat ulang halaman.
   const [modelAktif, setModelAktif] = useState(() => model3dBaca())
   useEffect(() => {
     const tangkap = () => setModelAktif(model3dBaca())
@@ -604,53 +670,55 @@ export default function Avatar3D({ state = 'idle', theme = 'light', gerakan = nu
     return () => window.removeEventListener('sela-model-3d', tangkap)
   }, [])
 
-  // Ref agar perubahan lipsync tidak memicu render ulang React/Three.
   const lipRef = useRef(lip)
-  lipRef.current = lip
+  useEffect(() => {
+    lipRef.current = lip
+  }, [lip])
 
-  // Visualizer ikut hidup saat suara nyata terdengar, bukan hanya saat state
-  // perangkat 'speaking' - mesin AI mengayun speaking <-> idle di sela kalimat.
   const energi = Math.max(0, Number(lip?.v) || 0)
   const visualAktif = isSpeaking || energi > ENERGI_SUARA_MIN
 
   return (
-    <div className="relative w-full h-full select-none flex flex-col items-center">
-      <div className="absolute top-[15%] left-1/2 -translate-x-1/2 w-[90vw] max-w-[800px] h-[60vh] pointer-events-none">
-        <div className={`absolute inset-0 rounded-full transition-all duration-700 bg-gradient-to-b ${cfg.color} opacity-40 blur-[100px]`} />
-        {cfg.pulse && (
-          <span className="absolute inset-[15%] rounded-full animate-pulse opacity-15 bg-cyan-300 blur-[80px]" />
-        )}
-      </div>
+    <div className="relative w-full h-full flex items-center justify-center overflow-hidden select-none">
+      {/* Latar panggung studio tenang (tanpa bola blur dekoratif) */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-1/2 -translate-y-1/2 mx-auto w-[85%] max-w-[420px] aspect-square rounded-full bg-gradient-to-b from-blue-100/70 via-slate-100/35 to-transparent dark:from-blue-950/45 dark:via-slate-900/20 dark:to-transparent pointer-events-none"
+      />
 
-      <div className="absolute inset-0 z-10 w-full h-full pointer-events-auto">
-        <PembatasGalatAvatar>
-          {/* `key` memaksa Canvas dipasang ulang saat versi model berganti,
-              sehingga model lama benar-benar dilepas dan model baru dimuat
-              bersih - bukan dua model bertumpuk. */}
-          <SelaAvatar3D
+      <ModelErrorBoundary>
+        <div className="relative z-10 w-full h-full flex items-center justify-center">
+          <AvatarScene
             key={modelAktif.berkas}
-            state={state}
-            theme={theme}
-            gerakan={gerakan}
-            lipRef={lipRef}
             berkasModel={modelAktif.berkas}
+            state={state}
+            emotion={emotion}
+            theme={theme}
+            lipRef={lipRef}
+            gerakan={gerakan}
+            isPortrait={isPortrait}
           />
-        </PembatasGalatAvatar>
+        </div>
+      </ModelErrorBoundary>
+
+      {/* Indikator status di tepi atas panggung */}
+      <div className="absolute top-3 inset-x-0 z-20 flex justify-center pointer-events-none px-3">
+        <div
+          className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-semibold shadow-sm ${cfg.badgeClass}`}
+        >
+          <span className={`w-2 h-2 rounded-full ${cfg.dotClass}`} aria-hidden="true" />
+          <span>{cfg.label}</span>
+        </div>
       </div>
 
-      <div className="absolute bottom-[22%] z-20 flex flex-col items-center pointer-events-none">
-        <VisualizerAudio lip={lip} aktif={visualAktif} />
+      {/* Spektrum suara di dasar panggung agar wajah dan mata avatar tidak tertutup */}
+      <div className="absolute bottom-2 inset-x-0 z-20 flex justify-center pointer-events-none px-3">
+        <AudioWave aktif={visualAktif} lip={lip} />
       </div>
     </div>
   )
 }
 
-// Pramuat SEMUA model supaya pergantian versi di Pengaturan tidak terasa
-// lambat. Kegagalan satu model tidak boleh menggagalkan yang lain.
 for (const m of MODEL_3D) {
-  try {
-    useGLTF.preload(`/models/${m.berkas}`)
-  } catch (_) {
-    // diabaikan
-  }
+  useGLTF.preload(`/models/${m.berkas}`)
 }

@@ -404,6 +404,10 @@ class SelaWebServer:
                 "aec": bool(cfg.get_config("AEC_OPTIONS.ENABLED", False)),
                 "inputDevice": cfg.get_config("AUDIO_DEVICES.input_device_name", "") or "",
                 "outputDevice": cfg.get_config("AUDIO_DEVICES.output_device_name", "") or "",
+                "inputDeviceMode": cfg.get_config("AUDIO_DEVICES.input_device_mode", "system_default") or "system_default",
+                "outputDeviceMode": cfg.get_config("AUDIO_DEVICES.output_device_mode", "system_default") or "system_default",
+                "activeInputDevice": getattr(getattr(getattr(self._manager, "_codec", None), "device_config", None), "input_device_name", "") or "",
+                "activeOutputDevice": getattr(getattr(getattr(self._manager, "_codec", None), "device_config", None), "output_device_name", "") or "",
                 "serverUrl": cfg.get_config("SYSTEM_OPTIONS.NETWORK.WEBSOCKET_URL", "") or "",
                 "connected": bool(
                     cfg.get_config("SYSTEM_OPTIONS.NETWORK.WEBSOCKET_ACCESS_TOKEN", None)
@@ -700,7 +704,8 @@ class SelaWebServer:
             return web.json_response(
                 {"ok": False, "error": "Permintaan tidak valid"}, status=400
             )
-        sandi = str((payload or {}).get("sandi") or "")
+        p = payload or {}
+        sandi = str(p.get("sandi") or p.get("password") or "")
         if sandi == self._SANDI_ADMIN:
             return web.json_response({"ok": True})
         logger.info("SelaWebServer: percobaan buka pengaturan dengan sandi salah")
@@ -780,7 +785,20 @@ class SelaWebServer:
                 path = self._PETA_SETELAN.get(kunci)
                 if not path:
                     continue
-                cfg.update_config(path, nilai)
+                nilai_simpan = nilai
+                if kunci in ("inputDevice", "outputDevice"):
+                    teks = str(nilai or "").strip()
+                    for akhiran in (" (默认)", " (Bawaan Sistem)", " (Bawaan)", " (Default)"):
+                        if teks.endswith(akhiran):
+                            teks = teks[: -len(akhiran)].strip()
+                    nilai_simpan = teks
+                    kunci_mode = (
+                        "AUDIO_DEVICES.input_device_mode"
+                        if kunci == "inputDevice"
+                        else "AUDIO_DEVICES.output_device_mode"
+                    )
+                    cfg.update_config(kunci_mode, "manual" if teks else "system_default")
+                cfg.update_config(path, nilai_simpan)
                 diterapkan.append(kunci)
 
             # Beri tahu mesin AI agar perangkat audio dimuat ulang.
@@ -894,7 +912,19 @@ class SelaWebServer:
         try:
             from src.utils.audio_utils import list_audio_devices
 
-            devices = list_audio_devices(include_virtual=True)
+            segarkan = request.query.get("refresh") in ("1", "true", "yes")
+            bus = getattr(self._manager, "_bus", None) if self._manager else None
+            if segarkan and bus is not None:
+                from src.core.event_bus import Events
+
+                loop = asyncio.get_running_loop()
+                fut = loop.create_future()
+                await bus.emit(Events.AUDIO_DEVICES_REFRESH_REQUEST, fut)
+                devices = await asyncio.wait_for(fut, timeout=6.0)
+            else:
+                devices = await asyncio.to_thread(
+                    list_audio_devices, include_virtual=True
+                )
             return web.json_response({"ok": True, "devices": devices})
         except Exception as e:
             logger.warning(f"SelaWebServer: gagal membaca perangkat audio: {e}")

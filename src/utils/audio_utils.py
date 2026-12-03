@@ -1,6 +1,9 @@
 import asyncio
+import ctypes
+import ctypes.util
 import os
 import re
+import subprocess
 import sys
 from typing import Any
 
@@ -253,6 +256,237 @@ def refresh_portaudio_devices(*, reinitialize: bool = True) -> list[dict]:
     return devices
 
 
+def _hostapi_names() -> dict[int, str]:
+    """Peta indeks hostapi -> nama hostapi PortAudio."""
+    try:
+        return {
+            i: str(h.get("name", ""))
+            for i, h in enumerate(sd.query_hostapis())
+        }
+    except Exception:
+        return {}
+
+
+def _hostapi_priority(hostapi_name: str) -> int:
+    """Urutan prioritas hostapi (angka lebih kecil lebih diutamakan)."""
+    low = (hostapi_name or "").lower()
+    if sys.platform == "win32":
+        if "wasapi" in low:
+            return 0
+        if "directsound" in low:
+            return 1
+        if "mme" in low:
+            return 2
+        return 3
+    if sys.platform.startswith("linux"):
+        if "pipewire" in low:
+            return 0
+        if "pulse" in low:
+            return 1
+        if "alsa" in low:
+            return 2
+        return 3
+    return 0
+
+
+def _short_hostapi(hostapi_name: str) -> str:
+    low = (hostapi_name or "").lower()
+    if "wasapi" in low:
+        return "WASAPI"
+    if "directsound" in low:
+        return "DirectSound"
+    if "wdm-ks" in low:
+        return "WDM-KS"
+    if "mme" in low:
+        return "MME"
+    if "pipewire" in low:
+        return "PipeWire"
+    if "pulse" in low:
+        return "Pulse"
+    if "alsa" in low:
+        return "ALSA"
+    if "core audio" in low:
+        return "CoreAudio"
+    return hostapi_name or "Audio"
+
+
+def _clean_device_label(name: str) -> str:
+    txt = str(name or "").strip()
+    for suffix in (" (默认)", " (Bawaan Sistem)", " (Bawaan)", " (Default)"):
+        if txt.endswith(suffix):
+            txt = txt[: -len(suffix)].strip()
+    return txt
+
+
+def _preferred_default_indices(kind: str) -> list[int]:
+    """Kandidat indeks perangkat default OS, mengutamakan WASAPI di Windows."""
+    candidates: list[int] = []
+    key = "default_input_device" if kind == "input" else "default_output_device"
+    try:
+        hostapis = list(sd.query_hostapis())
+        ranked = sorted(
+            enumerate(hostapis),
+            key=lambda item: _hostapi_priority(str(item[1].get("name", ""))),
+        )
+        for _, h in ranked:
+            idx = h.get(key)
+            if isinstance(idx, int) and idx >= 0 and idx not in candidates:
+                candidates.append(idx)
+    except Exception:
+        pass
+    try:
+        sd_def = sd.default.device
+        if sd_def is not None:
+            idx = int(sd_def[0] if kind == "input" else sd_def[1])
+            if idx >= 0 and idx not in candidates:
+                candidates.append(idx)
+    except Exception:
+        pass
+    return candidates
+
+
+def get_system_default_audio_signature() -> tuple[str, str]:
+    """Ambil tanda pengenal ringan perangkat output/input default OS tanpa mereset PortAudio."""
+    if sys.platform == "win32":
+        return _win32_default_audio_signature()
+    if sys.platform.startswith("linux"):
+        return _linux_default_audio_signature()
+    if sys.platform == "darwin":
+        return _macos_default_audio_signature()
+    return ("", "")
+
+
+def _win32_default_audio_signature() -> tuple[str, str]:
+    """Baca endpoint ID Core Audio Windows (eRender, eCapture) via ctypes tanpa pycaw."""
+    try:
+        import ctypes.wintypes as w
+
+        class _GUID(ctypes.Structure):
+            _fields_ = [
+                ("Data1", w.DWORD),
+                ("Data2", w.WORD),
+                ("Data3", w.WORD),
+                ("Data4", ctypes.c_ubyte * 8),
+            ]
+
+        clsid_enum = _GUID(
+            0xBCDE0395,
+            0xE52F,
+            0x467C,
+            (ctypes.c_ubyte * 8)(0x8E, 0x3D, 0xC4, 0x57, 0x92, 0x91, 0x69, 0x2E),
+        )
+        iid_enum = _GUID(
+            0xA95664D2,
+            0x9614,
+            0x4F35,
+            (ctypes.c_ubyte * 8)(0xA7, 0x46, 0xDE, 0x8D, 0xB6, 0x36, 0x17, 0xE6),
+        )
+        ole32 = ctypes.OleDLL("ole32")
+        hr_init = ole32.CoInitializeEx(None, 2)  # COINIT_APARTMENTTHREADED
+        should_uninit = hr_init in (0, 1)
+        try:
+            enum_ptr = ctypes.c_void_p()
+            hr = ole32.CoCreateInstance(
+                ctypes.byref(clsid_enum),
+                None,
+                1,
+                ctypes.byref(iid_enum),
+                ctypes.byref(enum_ptr),
+            )
+            if hr != 0 or not enum_ptr.value:
+                return ("", "")
+            vt = ctypes.cast(
+                ctypes.cast(enum_ptr, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p)))[0],
+                ctypes.POINTER(ctypes.c_void_p),
+            )
+            get_def = ctypes.WINFUNCTYPE(
+                ctypes.c_long,
+                ctypes.c_void_p,
+                ctypes.c_int,
+                ctypes.c_int,
+                ctypes.POINTER(ctypes.c_void_p),
+            )(vt[4])
+            rel_enum = ctypes.WINFUNCTYPE(ctypes.c_ulong, ctypes.c_void_p)(vt[2])
+            ids = []
+            try:
+                for flow in (0, 1):
+                    dev_ptr = ctypes.c_void_p()
+                    if get_def(enum_ptr, flow, 0, ctypes.byref(dev_ptr)) == 0 and dev_ptr.value:
+                        dvt = ctypes.cast(
+                            ctypes.cast(
+                                dev_ptr, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p))
+                            )[0],
+                            ctypes.POINTER(ctypes.c_void_p),
+                        )
+                        get_id = ctypes.WINFUNCTYPE(
+                            ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_wchar_p)
+                        )(dvt[5])
+                        rel_dev = ctypes.WINFUNCTYPE(ctypes.c_ulong, ctypes.c_void_p)(dvt[2])
+                        pwstr = ctypes.c_wchar_p()
+                        try:
+                            if get_id(dev_ptr, ctypes.byref(pwstr)) == 0 and pwstr.value:
+                                ids.append(pwstr.value)
+                            else:
+                                ids.append("")
+                        finally:
+                            if pwstr.value:
+                                ole32.CoTaskMemFree(pwstr)
+                            rel_dev(dev_ptr)
+                    else:
+                        ids.append("")
+                return (ids[0], ids[1])
+            finally:
+                rel_enum(enum_ptr)
+        finally:
+            if should_uninit:
+                ole32.CoUninitialize()
+    except Exception:
+        return ("", "")
+
+
+def _linux_default_audio_signature() -> tuple[str, str]:
+    try:
+        out_sink = subprocess.run(
+            ["pactl", "get-default-sink"], capture_output=True, text=True, timeout=0.8
+        )
+        in_src = subprocess.run(
+            ["pactl", "get-default-source"], capture_output=True, text=True, timeout=0.8
+        )
+        if out_sink.returncode == 0 or in_src.returncode == 0:
+            return (out_sink.stdout.strip(), in_src.stdout.strip())
+    except Exception:
+        pass
+    return ("", "")
+
+
+def _macos_default_audio_signature() -> tuple[str, str]:
+    try:
+        lib_path = ctypes.util.find_library("CoreAudio")
+        if not lib_path:
+            return ("", "")
+        ca = ctypes.CDLL(lib_path)
+
+        class _PropAddr(ctypes.Structure):
+            _fields_ = [
+                ("mSelector", ctypes.c_uint32),
+                ("mScope", ctypes.c_uint32),
+                ("mElement", ctypes.c_uint32),
+            ]
+
+        res = []
+        for selector in (0x644F7574, 0x64496E20):  # 'dOut', 'dIn '
+            addr = _PropAddr(selector, 0x676C6F62, 0)  # kAudioObjectPropertyScopeGlobal
+            dev_id = ctypes.c_uint32(0)
+            sz = ctypes.c_uint32(ctypes.sizeof(dev_id))
+            err = ca.AudioObjectGetPropertyData(
+                1, ctypes.byref(addr), 0, None, ctypes.byref(sz), ctypes.byref(dev_id)
+            )
+            res.append(str(dev_id.value) if err == 0 else "")
+        return (res[0], res[1])
+    except Exception:
+        return ("", "")
+
+
 def list_audio_devices(
     *, include_virtual: bool = True
 ) -> dict[str, list[dict[str, Any]]]:
@@ -262,7 +496,7 @@ def list_audio_devices(
     ``refresh_portaudio_devices()``，再调本函数。
 
     Returns:
-        ``{"input": [...], "output": [...]}``，每项含 index/name/sample_rate/channels
+        ``{"input": [...], "output": [...]}``，每项含 index/name/raw_name/label/is_default/hostapi/sample_rate/channels
     """
     try:
         devices = list(sd.query_devices())
@@ -270,68 +504,81 @@ def list_audio_devices(
         logger.error(f"列出音频设备失败: {e}", exc_info=True)
         return {"input": [], "output": []}
 
-    default_input = None
-    default_output = None
-    try:
-        if sd.default.device is not None:
-            default_input = sd.default.device[0]
-            default_output = sd.default.device[1]
-    except Exception:
-        pass
+    hostapis = _hostapi_names()
+    default_inputs = _preferred_default_indices("input")
+    default_outputs = _preferred_default_indices("output")
+    primary_def_in = default_inputs[0] if default_inputs else None
+    primary_def_out = default_outputs[0] if default_outputs else None
 
-    inputs: list[dict[str, Any]] = []
-    outputs: list[dict[str, Any]] = []
+    raw_inputs: list[dict[str, Any]] = []
+    raw_outputs: list[dict[str, Any]] = []
 
     for i, d in enumerate(devices):
-        name = d.get("name", "Unknown")
+        name = _clean_device_label(d.get("name", "Unknown"))
         if not include_virtual and _is_virtual(name):
             continue
         sr = d.get("default_samplerate", 48000)
         sample_rate = int(sr) if isinstance(sr, (int, float)) else 48000
         idx = int(d.get("index", i))
+        hname = hostapis.get(int(d.get("hostapi", 0)), "")
+        prio = _hostapi_priority(hname)
+        short_api = _short_hostapi(hname)
 
         in_ch = int(d.get("max_input_channels", 0) or 0)
         out_ch = int(d.get("max_output_channels", 0) or 0)
 
         if in_ch > 0:
-            mark = " (默认)" if idx == default_input else ""
-            inputs.append(
+            is_def = idx == primary_def_in
+            raw_inputs.append(
                 {
                     "index": idx,
-                    "name": name + mark,
+                    "name": name,
                     "raw_name": name,
+                    "label": f"{name} [{short_api}]" + (" (Bawaan Sistem)" if is_def else ""),
+                    "is_default": is_def,
+                    "hostapi": hname,
                     "sample_rate": sample_rate,
                     "channels": in_ch,
+                    "_prio": prio,
                 }
             )
         if out_ch > 0:
-            mark = " (默认)" if idx == default_output else ""
-            outputs.append(
+            is_def = idx == primary_def_out
+            raw_outputs.append(
                 {
                     "index": idx,
-                    "name": name + mark,
+                    "name": name,
                     "raw_name": name,
+                    "label": f"{name} [{short_api}]" + (" (Bawaan Sistem)" if is_def else ""),
+                    "is_default": is_def,
+                    "hostapi": hname,
                     "sample_rate": sample_rate,
                     "channels": out_ch,
+                    "_prio": prio,
                 }
             )
 
-    return {"input": inputs, "output": outputs}
+    def _dedup(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        # Urutkan berdasarkan prioritas hostapi (WASAPI duluan di Windows) lalu dedup nama identik
+        rows_sorted = sorted(rows, key=lambda r: (0 if r["is_default"] else 1, r["_prio"], r["index"]))
+        seen_names: set[str] = set()
+        kept: list[dict[str, Any]] = []
+        for item in rows_sorted:
+            key = item["raw_name"].casefold()
+            if key in seen_names:
+                continue
+            seen_names.add(key)
+            clean_item = {k: v for k, v in item.items() if k != "_prio"}
+            kept.append(clean_item)
+        return kept
+
+    return {"input": _dedup(raw_inputs), "output": _dedup(raw_outputs)}
 
 
 def find_device_by_name(
     kind: str, device_name: str, *, include_virtual: bool = False
 ) -> dict[str, Any] | None:
-    """按名称查找设备（模糊匹配）
-
-    Args:
-        kind: "input" 或 "output"
-        device_name: 设备名称（支持部分匹配）
-        include_virtual: 是否包含虚拟设备
-
-    Returns:
-        设备信息字典，或 None
-    """
+    """按名称查找设备（优先选择高质量主机 API 如 WASAPI）."""
     assert kind in ("input", "output")
 
     try:
@@ -339,35 +586,48 @@ def find_device_by_name(
     except Exception:
         return None
 
+    hostapis = _hostapi_names()
     key_channels = "max_input_channels" if kind == "input" else "max_output_channels"
-    search_name = device_name.casefold().strip()
+    search_name = _clean_device_label(device_name).casefold()
+    if not search_name:
+        return None
 
-    # 1. 精确匹配（忽略大小写）
-    for i, d in enumerate(devices):
-        if not _valid(devices, i, kind, include_virtual):
-            continue
-        if d.get("name", "").casefold().strip() == search_name:
-            sr = d.get("default_samplerate", None)
-            return {
-                "index": int(d.get("index", i)),
-                "name": d.get("name", "Unknown"),
-                "sample_rate": int(sr) if isinstance(sr, (int, float)) else None,
-                "channels": int(d.get(key_channels, 0)),
-            }
+    def _pack_match(i: int, d: dict) -> dict[str, Any]:
+        sr = d.get("default_samplerate", None)
+        return {
+            "index": int(d.get("index", i)),
+            "name": _clean_device_label(d.get("name", "Unknown")),
+            "sample_rate": int(sr) if isinstance(sr, (int, float)) else None,
+            "channels": int(d.get(key_channels, 0)),
+        }
 
-    # 2. 模糊匹配（包含关系）
-    for i, d in enumerate(devices):
-        if not _valid(devices, i, kind, include_virtual):
-            continue
-        device_full_name = d.get("name", "").casefold()
-        if search_name in device_full_name or device_full_name in search_name:
-            sr = d.get("default_samplerate", None)
-            return {
-                "index": int(d.get("index", i)),
-                "name": d.get("name", "Unknown"),
-                "sample_rate": int(sr) if isinstance(sr, (int, float)) else None,
-                "channels": int(d.get(key_channels, 0)),
-            }
+    def _ranked_valid():
+        valid_items = []
+        for i, d in enumerate(devices):
+            if not _valid(devices, i, kind, include_virtual):
+                continue
+            prio = _hostapi_priority(hostapis.get(int(d.get("hostapi", 0)), ""))
+            valid_items.append((prio, i, d))
+        valid_items.sort(key=lambda t: (t[0], t[1]))
+        return valid_items
+
+    ranked = _ranked_valid()
+
+    # 1. Kecocokan persis (prioritas WASAPI)
+    for _, i, d in ranked:
+        if _clean_device_label(d.get("name", "")).casefold() == search_name:
+            return _pack_match(i, d)
+
+    # 2. Kecocokan prefiks / sub-string (menangani pemotongan 31 karakter MME vs WASAPI)
+    for _, i, d in ranked:
+        device_full_name = _clean_device_label(d.get("name", "")).casefold()
+        if (
+            device_full_name.startswith(search_name)
+            or search_name.startswith(device_full_name)
+            or search_name in device_full_name
+            or device_full_name in search_name
+        ):
+            return _pack_match(i, d)
 
     return None
 
@@ -375,19 +635,7 @@ def find_device_by_name(
 def select_audio_device(
     kind: str, *, include_virtual: bool = False
 ) -> dict[str, Any] | None:
-    """自动选择音频设备（简化版）
-
-    策略：
-    1. 系统默认设备（sounddevice 推荐）
-    2. 第一个可用的非虚拟设备
-
-    Args:
-        kind: "input" 或 "output"
-        include_virtual: 是否包含虚拟设备
-
-    Returns:
-        {index, name, sample_rate, channels} 或 None
-    """
+    """Pilih perangkat audio default sistem secara dinamis (utamakan WASAPI di Windows)."""
     assert kind in ("input", "output")
 
     try:
@@ -396,6 +644,7 @@ def select_audio_device(
         return None
 
     key_channels = "max_input_channels" if kind == "input" else "max_output_channels"
+    hostapis = _hostapi_names()
 
     def pack(idx: int, base: dict | None = None) -> dict[str, Any] | None:
         if base is None:
@@ -406,15 +655,23 @@ def select_audio_device(
             d = base
             if not include_virtual and _is_virtual(d.get("name", "")):
                 return None
+            if int(d.get(key_channels, 0) or 0) <= 0:
+                return None
         sr = d.get("default_samplerate", None)
         return {
             "index": int(d.get("index", idx)),
-            "name": d.get("name", "Unknown"),
+            "name": _clean_device_label(d.get("name", "Unknown")),
             "sample_rate": int(sr) if isinstance(sr, (int, float)) else None,
             "channels": int(d.get(key_channels, 0)),
         }
 
-    # 1. sounddevice 系统默认（最可靠）
+    # 1. Endpoint default per prioritas HostAPI (Windows WASAPI duluan agar mengikuti TV/BT!)
+    for idx in _preferred_default_indices(kind):
+        packed = pack(idx)
+        if packed:
+            return packed
+
+    # 2. Cadangan: rekomendasi sounddevice default
     try:
         info = sd.query_devices(kind=kind)
         packed = pack(int(info.get("index")), base=info)
@@ -423,8 +680,12 @@ def select_audio_device(
     except Exception:
         logger.debug(f"查询系统默认{kind}设备失败，尝试兜底策略")
 
-    # 2. 兜底：第一个可用的非虚拟设备
-    for i, _d in enumerate(devices):
+    # 3. Fallback: perangkat non-virtual pertama dengan prioritas HostAPI terbaik
+    ranked = sorted(
+        enumerate(devices),
+        key=lambda item: (_hostapi_priority(hostapis.get(int(item[1].get("hostapi", 0)), "")), item[0]),
+    )
+    for i, _d in ranked:
         if _valid(devices, i, kind, include_virtual):
             return pack(i)
 

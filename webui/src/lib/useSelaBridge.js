@@ -68,7 +68,8 @@ export default function useSelaBridge() {
   const [modeOtomatis, setModeOtomatis] = useState(false)
   const [teksTombol, setTeksTombol] = useState('')
   const [pesan, setPesan] = useState([])
-  const [lip, setLip] = useState({ v: 0, viseme: 'sil' })
+  const [lip, setLip] = useState({ v: 0, viseme: 'sil', w: null })
+  const [aiStandby, setAiStandby] = useState(false)
   const [catatan, setCatatan] = useState(null)
   // Langkah alat (MCP) yang sedang dikerjakan mesin AI. Ditampilkan sebagai
   // animasi singkat supaya pengguna melihat SELA benar-benar membuka data.
@@ -96,6 +97,11 @@ export default function useSelaBridge() {
   // Menandai apakah mikrofon sedang merekam (klik pertama = mulai,
   // klik kedua = berhenti dan kirim).
   const merekamRef = useRef(false)
+  const modeOtomatisRef = useRef(false)
+
+  useEffect(() => {
+    modeOtomatisRef.current = modeOtomatis
+  }, [modeOtomatis])
 
   const tandaiMenunggu = useCallback(() => {
     setMenungguJawaban(true)
@@ -164,6 +170,7 @@ export default function useSelaBridge() {
       switch (data.t) {
         case 'snapshot':
           if (typeof data.connected === 'boolean') setAiTerhubung(data.connected)
+          setAiStandby(Boolean(data.standby))
           if (data.status) setStatusTeks(data.status)
           if (data.emotion) setEmosi(data.emotion)
           if (data.deviceState) setStateAvatar(PETA_STATE[data.deviceState] || 'idle')
@@ -174,6 +181,11 @@ export default function useSelaBridge() {
         case 'state':
           setStateAvatar(PETA_STATE[data.state] || 'idle')
           if (data.state === 'speaking') selesaiMenunggu()
+          if (data.state === 'idle' && merekamRef.current && !modeOtomatisRef.current) {
+            // Jangan biarkan tombol rekam menggantung bila sesi ditutup server
+            merekamRef.current = false
+            setMerekam(false)
+          }
           break
 
         case 'chat':
@@ -197,6 +209,7 @@ export default function useSelaBridge() {
 
         case 'status':
           if (typeof data.connected === 'boolean') setAiTerhubung(data.connected)
+          setAiStandby(Boolean(data.standby))
           if (data.status) setStatusTeks(data.status)
           break
 
@@ -238,7 +251,7 @@ export default function useSelaBridge() {
           break
 
         case 'lip':
-          setLip({ v: Number(data.v) || 0, viseme: data.viseme || 'sil' })
+          setLip({ v: Number(data.v) || 0, viseme: data.viseme || 'sil', w: data.w || null })
           break
 
         default:
@@ -253,14 +266,14 @@ export default function useSelaBridge() {
       onEvent: tanganiEvent,
       onConnectionChange: (ok) => {
         setTerhubung(ok)
-        setStatusTeks(
-          ok
-            ? 'Siap'
-            : 'Aplikasi SELA belum berjalan. Jalankan aplikasi, lalu muat ulang halaman ini.',
-        )
         if (!ok) {
+          setStatusTeks('Menyambung ke aplikasi SELA…')
           setAiTerhubung(false)
           setStateAvatar('idle')
+          merekamRef.current = false
+          setMerekam(false)
+        } else {
+          setStatusTeks('Siap')
         }
       },
     })
@@ -287,6 +300,7 @@ export default function useSelaBridge() {
       mulaiOtomatis: () => bridgeRef.current?.autoStart(),
       // Pastikan sambungan + sesi dengar siap (dipanggil saat pindah halaman).
       siapSiaga: () => bridgeRef.current?.siapSiaga(),
+      sambungUlang: () => bridgeRef.current?.reconnect(),
       // Kirim satu bingkai JPEG dari kamera peramban ke mesin AI.
       kirimBingkai: (data) => bridgeRef.current?.kirimBingkai(data),
       // Nyalakan/matikan pemakaian kamera peramban di sisi mesin AI.
@@ -351,20 +365,20 @@ export default function useSelaBridge() {
     // Suntikan volume saja. Sengaja TIDAK mengubah stateAvatar: visualizer
     // sekarang digerakkan oleh energi audio nyata, jadi uji ini sekaligus
     // membuktikan batang bergerak walau perangkat sedang 'idle'.
-    window.__selaUjiLip = (v, viseme) => setLip({ v: Number(v) || 0, viseme: viseme || 'sil' })
+    window.__selaUjiLip = (v, viseme, w = null) =>
+      setLip({ v: Number(v) || 0, viseme: viseme || 'sil', w })
     window.__selaUjiBerhenti = () => {
-      setLip({ v: 0, viseme: 'sil' })
+      setLip({ v: 0, viseme: 'sil', w: null })
       setStateAvatar('idle')
     }
     window.__selaUjiMulaiBicara = () => setStateAvatar('speaking')
     return undefined
-    // Sengaja dipasang sekali: penambah pesan dan penyetel state stabil.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   return {
     terhubung,
     aiTerhubung,
+    aiStandby,
     statusTeks,
     emosi,
     stateAvatar: stateTampil,

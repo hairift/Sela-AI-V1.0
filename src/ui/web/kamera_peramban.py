@@ -49,11 +49,11 @@ _aktif = True
 
 
 def _jalur_pratinjau() -> str:
-    """Lokasi berkas pratinjau di dalam folder cache aplikasi."""
+    """Lokasi berkas pratinjau di dalam folder cache pengguna yang selalu bisa ditulis."""
     try:
-        from src.utils.resource_finder import get_app_root
+        from src.utils.resource_finder import get_user_cache_dir
 
-        dasar = get_app_root() / "cache"
+        dasar = get_user_cache_dir() / "kamera"
     except Exception:  # pragma: no cover - sangat jarang
         dasar = None
     if dasar is None:

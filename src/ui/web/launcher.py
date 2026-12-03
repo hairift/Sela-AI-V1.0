@@ -103,16 +103,18 @@ def _webview2_tersedia() -> bool:
     return False
 
 
-def _open_pywebview(url: str, title: str, width: int, height: int, fullscreen: bool) -> bool:
+def _open_pywebview(
+    url: str,
+    title: str,
+    width: int,
+    height: int,
+    fullscreen: bool,
+    on_window_closed=None,
+) -> bool:
     """Buka jendela native pywebview dengan pengawas kesiapan.
 
-    pywebview dijalankan sebagai proses terpisah (``_jendela_native.py``) yang
-    menulis berkas penanda begitu jendelanya benar-benar tampil. Bila runtime
-    WebView2 rusak, pywebview hanya menggantung dengan jendela kosong dan
-    ``webview.start()`` tidak pernah kembali — dahulu ini membuat pengguna
-    menatap jendela putih tanpa jalan keluar. Sekarang proses induk menunggu
-    paling lama 10 detik; bila penanda tidak muncul, proses dibunuh dan
-    launcher memakai jalur cadangan.
+    Mendukung eksekusi dari sumber maupun paket PyInstaller lewat subperintah
+    ``--jendela-native`` agar aplikasi terpaket tetap membuka jendela native.
     """
     try:
         import webview  # noqa: F401  (hanya memastikan terpasang)
@@ -128,6 +130,7 @@ def _open_pywebview(url: str, title: str, width: int, height: int, fullscreen: b
         return False
 
     import tempfile
+    import threading
 
     penanda = os.path.join(tempfile.gettempdir(), f"sela-jendela-{os.getpid()}.txt")
     try:
@@ -135,16 +138,30 @@ def _open_pywebview(url: str, title: str, width: int, height: int, fullscreen: b
     except Exception:
         pass
 
-    skrip = os.path.join(os.path.dirname(__file__), "_jendela_native.py")
-    args = [
-        sys.executable,
-        skrip,
-        url,
-        title,
-        penanda,
-        str(width),
-        str(height),
-    ]
+    fs_flag = "1" if fullscreen else "0"
+    if getattr(sys, "frozen", False):
+        args = [
+            sys.executable,
+            "--jendela-native",
+            url,
+            title,
+            penanda,
+            str(width),
+            str(height),
+            fs_flag,
+        ]
+    else:
+        skrip = os.path.join(os.path.dirname(__file__), "_jendela_native.py")
+        args = [
+            sys.executable,
+            skrip,
+            url,
+            title,
+            penanda,
+            str(width),
+            str(height),
+            fs_flag,
+        ]
 
     try:
         kwargs = {}
@@ -170,6 +187,18 @@ def _open_pywebview(url: str, title: str, width: int, height: int, fullscreen: b
                 isi = ""
             if isi == "siap":
                 logger.info("Peluncur: jendela native pywebview siap")
+                if callable(on_window_closed):
+                    def _awasi_tutup() -> None:
+                        try:
+                            rc = proses.wait()
+                            if rc == 0:
+                                on_window_closed()
+                        except Exception:
+                            pass
+
+                    threading.Thread(
+                        target=_awasi_tutup, daemon=True, name="sela:win-watch"
+                    ).start()
                 return True
             logger.warning(f"Peluncur: jendela native gagal ({isi or 'tanpa alasan'})")
             _hentikan(proses)
@@ -347,6 +376,7 @@ def open_ui(
     width: int = 1280,
     height: int = 800,
     kiosk: bool = False,
+    on_window_closed=None,
 ) -> str:
     """Buka antarmuka web. Mengembalikan nama strategi yang berhasil dipakai.
 
@@ -362,18 +392,19 @@ def open_ui(
     #   SELA_JENDELA=pywebview | app | kiosk | browser
     paksa = (os.environ.get("SELA_JENDELA") or "").strip().lower()
 
-    # 1. Jendela native (bila pywebview terpasang, WebView2 ada, bukan kios).
-    if paksa in ("", "pywebview") and not kiosk:
-        if _open_pywebview(url, title, width, height, False):
+    # 1. Jendela native (bila pywebview terpasang & runtime tersedia).
+    if paksa in ("", "pywebview") and (not kiosk or sys.platform in ("win32", "darwin")):
+        if _open_pywebview(
+            url, title, width, height, bool(kiosk), on_window_closed=on_window_closed
+        ):
             return "pywebview"
 
-    # 2. Kios layar penuh (untuk Raspberry Pi / layar sentuh).
+    # 2. Kios layar penuh (untuk Raspberry Pi / layar sentuh Linux).
     if kiosk or paksa == "kiosk" or os.environ.get("SELA_KIOSK") == "1":
         if _open_chromium_kiosk(url, width, height):
             return "chromium"
 
     # 3. Jendela ala aplikasi desktop: tanpa bilah alamat, tanpa tab.
-    #    Jalur ini yang paling andal di Windows karena hanya butuh Chrome/Edge.
     if paksa in ("", "app"):
         if _open_app_window(url, width, height):
             return "app"

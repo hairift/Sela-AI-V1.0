@@ -50,7 +50,7 @@ py-xiaozhi **tanpa mengubah** arsitektur inti mesin tersebut.
 
 ## Bagian-bagian
 
-### 1. `src/ui/web/server.py` — server lokal
+### 1. `src/ui/web/server.py`: server lokal
 
 Server **aiohttp** yang mengikat hanya ke `127.0.0.1`:
 
@@ -65,9 +65,9 @@ Server **aiohttp** yang mengikat hanya ke `127.0.0.1`:
 | `GET /api/devices` | Daftar perangkat audio |
 
 Bila `webui/dist` belum dibangun, server menyajikan halaman petunjuk yang
-menjelaskan cara membangunnya — bukan halaman kosong.
+menjelaskan cara membangunnya; bukan halaman kosong.
 
-### 2. `src/ui/web/bridge.py` — jembatan EventBus
+### 2. `src/ui/web/bridge.py`: jembatan EventBus
 
 Berlangganan ke EventBus yang **sudah ada**:
 
@@ -96,24 +96,24 @@ dengan yang dipakai antarmuka QML:
 | `quit` | `UI_QUIT_REQUEST` |
 
 Karena memakai event yang sama, perilaku aplikasi identik dengan antarmuka
-QML — tidak ada logika yang diduplikasi.
+QML; tidak ada logika yang diduplikasi.
 
-### 3. `src/ui/web/manager.py` — `WebViewManager`
+### 3. `src/ui/web/manager.py`: `WebViewManager`
 
 Mengimplementasikan protokol `ViewPort`. Artinya seluruh pemanggilan dari
 `UiPresenter` (`set_chat_text`, `set_status`, `set_emotion`, `set_button_text`,
-`set_auto_mode`, `set_music_line`) otomatis diteruskan ke peramban — presenter
+`set_auto_mode`, `set_music_line`) otomatis diteruskan ke peramban; presenter
 tidak perlu diubah.
 
 Kelas ini juga memasang **pendengar audio output** pada codec untuk lipsync.
 
-### 4. `src/ui/web/launcher.py` — pembuka jendela
+### 4. `src/ui/web/launcher.py`: pembuka jendela
 
 Tiga strategi, dipilih otomatis:
 
-1. **pywebview** — jendela native tanpa bilah peramban (bila terpasang)
-2. **Chromium/Chrome kiosk** — layar penuh tanpa bingkai (kios Raspberry Pi)
-3. **Peramban bawaan sistem** — selalu tersedia
+1. **pywebview**: jendela native tanpa bilah peramban (bila terpasang)
+2. **Chromium/Chrome kiosk**: layar penuh tanpa bingkai (kios Raspberry Pi)
+3. **Peramban bawaan sistem**: selalu tersedia
 
 Kegagalan membuka jendela **tidak pernah** menghentikan mesin AI; URL selalu
 tercatat di log.
@@ -125,29 +125,31 @@ tercatat di log.
 Ini bagian yang membuat avatar terasa hidup.
 
 ```
-Opus dari server → AudioCodec.decode → FIFO → _output_callback (thread audio)
-                                                     │
+Opus dari server -> AudioCodec.decode -> FIFO -> _output_callback (thread audio)
+                                                     |
                                     outdata = PCM akhir yang dikirim ke speaker
-                                                     │
+                                                     |
                               SelaBridge.feed_output_audio(pcm)
-                                                     │
-                          RMS + centroid spektral → {volume, viseme}
-                                                     │
-                             WebSocket {"t":"lip","v":0.62,"viseme":"a"}
-                                                     │
-                              Avatar3D → morph target mulut
+                                                     |
+                 RMS + F1/F2 formant 5-vokal (a, i, u, e, o)
+                                                     |
+                 WebSocket {"t":"lip","v":0.62,"viseme":"a","w":{...}}
+                                                     |
+                              Avatar3D -> blending morph target mulut + animasi
 ```
 
 **Mengapa dari Python, bukan dari peramban?**
 Karena suara diputar oleh mesin AI di Python, peramban tidak "mendengar" audio
 itu dan tidak bisa menganalisisnya. Dengan mengambil sampel **tepat sebelum
 dikirim ke speaker**, gerak mulut dijamin sinkron dengan suara yang benar-benar
-terdengar.
+terdengar. Laju sampel asli output (mis. 48 kHz pada WASAPI / TV HDMI) diteruskan
+langsung ke `SelaBridge.set_output_sample_rate()` agar estimasi formant akurat.
 
-**Ringan untuk Raspberry Pi.** Perhitungan hanya RMS + satu FFT kecil (≤1024
+**Ringan untuk Raspberry Pi.** Perhitungan hanya RMS + satu FFT singkat (<=1024
 sampel) pada thread audio yang sudah ada, lalu dikirim maksimal 30 paket per
-detik. Tidak ada render ulang React per frame — data lipsync disimpan di `ref`
-dan dibaca langsung oleh `useFrame` Three.js.
+detik. Tidak ada render ulang React per frame; data lipsync disimpan di `ref`
+dan dibaca langsung oleh `useFrame` Three.js, sementara pencahayaan studio
+memakai `<Lightformer>` `<Environment>` 100% offline (tanpa unduhan HDRI luar).
 
 **Pemetaan viseme → morph target**
 
@@ -159,7 +161,7 @@ dan dibaca langsung oleh `useFrame` Three.js.
 | `o` | bulat | `visemeO` |
 | `u` | bulat kecil | `visemeU` |
 
-Model `sela.glb` memakai nama morph `a, i, u, e, o` — daftar alias di
+Model `sela.glb` memakai nama morph `a, i, u, e, o`; daftar alias di
 `Avatar3D.jsx` juga menerima `aa, ih, EyeBlinkLeft, …` sehingga model versi lain
 tetap jalan.
 
@@ -178,7 +180,7 @@ mana yang dipakai. Model lama **tidak dihapus** saat versi baru ditambahkan.
 Kedua paket memakai **delapan klip animasi yang sama**, sehingga logika gerak di
 `Avatar3D.jsx` tidak perlu bercabang per versi. Nama morph target sedikit
 berbeda (`blink_l` vs `blink.l`) tetapi normalisasi di `MORPH_ALIASES` menyamakan
-keduanya — jadi lipsync dan kedip mata bekerja pada kedua model.
+keduanya; jadi lipsync dan kedip mata bekerja pada kedua model.
 
 `Talking_%temp` (hanya ada di model v1.0) sengaja **tidak** diputar karena ia
 menganimasikan bobot mulut dan akan bertabrakan dengan lipsync.
@@ -238,17 +240,17 @@ lewat `--portrait` / `--kiosk` atau `SELA_PORTRAIT=1` / `SELA_KIOSK=1`.
 
 Agar jelas, hal-hal berikut sama sekali tidak disentuh:
 
-- `src/protocols/` — WebSocket & MQTT
-- `src/audio_codecs/` — kecuali **penambahan** pendengar output (aditif, tidak mengubah alur)
+- `src/protocols/`: WebSocket & MQTT
+- `src/audio_codecs/`: kecuali **penambahan** pendengar output (aditif, tidak mengubah alur)
 - `src/activation/`, `src/mcp/`, `src/plugins/` (selain string presenter)
 - `src/ui/gui/`, `src/ui/cli/`, `src/ui/tui/`, `src/ui/gpio/`
 - `libs/`, `models/`
 
 Perubahan pada mesin AI terbatas pada:
 
-1. `src/constants/system.py` — nama & versi aplikasi
-2. `src/plugins/ui_presenter.py` — teks status diterjemahkan ke Bahasa Indonesia
-3. `src/audio_codecs/audio_codec.py` — penambahan `add_output_listener`
-4. `src/ui/shared/factory.py` — pendaftaran mode `web`
-5. `main.py` — mode bawaan, `--doctor`, `--portrait`, `--kiosk`, pelaporan galat
-6. `src/utils/diagnostics.py` — **berkas baru**
+1. `src/constants/system.py`: nama & versi aplikasi
+2. `src/plugins/ui_presenter.py`: teks status diterjemahkan ke Bahasa Indonesia
+3. `src/audio_codecs/audio_codec.py`: penambahan `add_output_listener`
+4. `src/ui/shared/factory.py`: pendaftaran mode `web`
+5. `main.py`: mode bawaan, `--doctor`, `--portrait`, `--kiosk`, pelaporan galat
+6. `src/utils/diagnostics.py`: **berkas baru**

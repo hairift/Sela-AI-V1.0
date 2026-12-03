@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import sys
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FuturesTimeout
@@ -21,6 +22,39 @@ from src.utils.config_manager import get_config
 logger = get_logger()
 
 _CAPTURE_TIMEOUT_S = 12.0
+_CAMERA_LOCK = threading.RLock()
+_CAMERA_THREAD_PREFIX = "sela-camera"
+_CAMERA_EXECUTOR = ThreadPoolExecutor(
+    max_workers=1, thread_name_prefix=_CAMERA_THREAD_PREFIX
+)
+
+
+def _ensure_windows_com() -> None:
+    """Inisialisasi COM multithreaded sekali pada worker kamera Windows (MSMF aman)."""
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+
+        ctypes.windll.ole32.CoInitializeEx(None, 0x0)  # COINIT_MULTITHREADED
+    except Exception:
+        pass
+
+
+def _run_serialized(fn, timeout: float | None = None):
+    """Jalankan akses OpenCV secara serial di satu thread khusus agar bebas race COM/heap."""
+    if threading.current_thread().name.startswith(_CAMERA_THREAD_PREFIX):
+        with _CAMERA_LOCK:
+            _ensure_windows_com()
+            return fn()
+
+    def _task():
+        with _CAMERA_LOCK:
+            _ensure_windows_com()
+            return fn()
+
+    fut = _CAMERA_EXECUTOR.submit(_task)
+    return fut.result(timeout=timeout) if timeout else fut.result()
 
 
 @dataclass
@@ -304,16 +338,14 @@ def capture_jpeg(cfg: CaptureConfig | None = None) -> bytes | None:
             return _capture_picamera2(cfg)
         return None
 
-    with ThreadPoolExecutor(max_workers=1) as pool:
-        fut = pool.submit(_run)
-        try:
-            return fut.result(timeout=_CAPTURE_TIMEOUT_S)
-        except FuturesTimeout:
-            logger.error(
-                f"摄像头采集超时 ({_CAPTURE_TIMEOUT_S}s) "
-                f"backend={backend} device={cfg.device!r} index={cfg.camera_index}"
-            )
-            return None
+    try:
+        return _run_serialized(_run, timeout=_CAPTURE_TIMEOUT_S)
+    except FuturesTimeout:
+        logger.error(
+            f"摄像头采集超时 ({_CAPTURE_TIMEOUT_S}s) "
+            f"backend={backend} device={cfg.device!r} index={cfg.camera_index}"
+        )
+        return None
 
 
 def _list_v4l2_paths() -> list[str]:
@@ -335,6 +367,19 @@ def list_camera_devices(
     consecutive_fail_limit: int = 2,
 ) -> list[CameraDeviceInfo]:
     """枚举可用摄像头（设置页 / 扫描脚本）."""
+    return _run_serialized(
+        lambda: _list_camera_devices_unlocked(
+            max_index=max_index,
+            consecutive_fail_limit=consecutive_fail_limit,
+        ),
+        timeout=_CAPTURE_TIMEOUT_S,
+    )
+
+
+def _list_camera_devices_unlocked(
+    max_index: int = 5,
+    consecutive_fail_limit: int = 2,
+) -> list[CameraDeviceInfo]:
     _silence_opencv_logs()
     devices: list[CameraDeviceInfo] = []
     seen: set[str] = set()
@@ -391,7 +436,7 @@ def list_camera_devices(
                     devices.append(
                         CameraDeviceInfo(
                             key=key,
-                            name=f"摄像头 {i}",
+                            name=f"Kamera {i}",
                             kind="opencv",
                             index=i,
                         )
@@ -423,7 +468,7 @@ def list_camera_devices(
             devices.append(
                 CameraDeviceInfo(
                     key=key,
-                    name="树莓派 CSI (picamera2)",
+                    name="Kamera CSI Raspberry Pi (picamera2)",
                     kind="picamera2",
                 )
             )

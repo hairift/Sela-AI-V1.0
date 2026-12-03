@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 /**
  * Gelembung percakapan SELA.
  *
@@ -115,7 +114,7 @@ function splitFollowUpSuggestions(text = '') {
 function splitMarkdownBlocks(text = '') {
   // Delegasi ke modul bersama supaya aturan daftar hanya hidup di satu tempat.
   return pisahBlokJawaban(text)
-}// eslint-disable-next-line no-unused-vars
+}
 
 /** Render teks kaya: tautan, tebal, miring, dan kode. */
 function renderInlineMarkdown(text = '', keyPrefix = 'inline') {
@@ -144,7 +143,7 @@ function renderInlineMarkdown(text = '', keyPrefix = 'inline') {
         const boldMatch = segment.match(/^(?:\*\*|__)([\s\S]*?)(?:\*\*|__)$/)
         if (boldMatch) {
           return (
-            <strong key={`${keyPrefix}-bold-${partIndex}-${segmentIndex}`} className="font-semibold text-gray-800 dark:text-white">
+            <strong key={`${keyPrefix}-bold-${partIndex}-${segmentIndex}`} className="font-semibold text-slate-900 dark:text-white">
               {renderKodeDanMiring(boldMatch[1], `${keyPrefix}-b-${partIndex}-${segmentIndex}`)}
             </strong>
           )
@@ -166,7 +165,7 @@ function renderKodeDanMiring(teks, keyPrefix) {
         return (
           <code
             key={`${keyPrefix}-code-${i}`}
-            className="px-1 py-0.5 rounded bg-gray-100 dark:bg-slate-700/70 text-[0.85em] font-mono text-gray-800 dark:text-gray-100"
+            className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[0.85em] font-mono text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700"
           >
             {kodeMatch[1]}
           </code>
@@ -244,12 +243,12 @@ function QrLinkCard({ url, visibleMs = null }) {
           loading="lazy"
         />
       ) : (
-        <span className="flex h-28 w-28 items-center justify-center rounded-md bg-gray-100 text-[10px] font-medium text-gray-400 dark:bg-slate-800 dark:text-gray-500">
+        <span className="flex h-28 w-28 items-center justify-center rounded-md bg-slate-100 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
           QR
         </span>
       )}
-      <span className="text-[10px] font-semibold uppercase tracking-widest text-gray-500 dark:text-gray-400">
-        Scan QR
+      <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+        Pindai QR
       </span>
     </span>
   )
@@ -284,8 +283,8 @@ function ChatContent({ text, qrVisibleMs = null, tampilkanPeta = false }) {
             if (block.type === 'heading') {
               const headingClass =
                 block.level === 1
-                  ? 'text-base font-semibold text-gray-900 dark:text-white'
-                  : 'text-sm font-semibold text-gray-800 dark:text-gray-100'
+                  ? 'text-base font-bold text-slate-900 dark:text-white'
+                  : 'text-sm font-bold text-slate-900 dark:text-slate-100'
 
               return (
                 <p key={`heading-${blockIndex}`} className={headingClass}>
@@ -301,7 +300,7 @@ function ChatContent({ text, qrVisibleMs = null, tampilkanPeta = false }) {
               return (
                 <Daftar
                   key={`list-${blockIndex}`}
-                  className={`${gayaPenanda} space-y-1.5 pl-5 leading-relaxed marker:text-gray-400 dark:marker:text-gray-500`}
+                  className={`${gayaPenanda} space-y-1.5 pl-5 leading-relaxed marker:text-slate-600 dark:marker:text-slate-300`}
                 >
                   {block.items.map((item, itemIndex) => (
                     <li key={`list-${blockIndex}-${itemIndex}`} className="break-words pl-0.5">
@@ -339,7 +338,7 @@ function ChatSuggestionLayout({ children, suggestions = [] }) {
     <div className="space-y-2 break-words">
       {children}
       {suggestions.length > 0 && (
-        <div className="border-t border-gray-100 pt-2 text-xs leading-snug text-gray-500 dark:border-white/10 dark:text-gray-400">
+        <div className="border-t border-slate-200 pt-2 text-xs leading-snug text-slate-600 dark:border-slate-700 dark:text-slate-300">
           <div className="space-y-1">
             {suggestions.map((suggestion, index) => (
               <p key={`suggestion-${index}`}>{suggestion}</p>
@@ -355,8 +354,8 @@ function ChatSuggestionLayout({ children, suggestions = [] }) {
 function BarisSaran({ saran = [], onSaran }) {
   if (!saran.length) return null
   return (
-    <div data-saran="1" className="mt-1.5 w-full">
-      <p className="text-[9px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-1">
+    <div data-saran="1" className="mt-2 w-full">
+      <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
         {tr('followUp')}
       </p>
       <div className="flex flex-wrap gap-1.5">
@@ -365,7 +364,7 @@ function BarisSaran({ saran = [], onSaran }) {
             key={s.text}
             type="button"
             onClick={() => onSaran?.(s.text)}
-            className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 text-gray-700 dark:text-gray-200 border border-gray-200/90 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-500/50 hover:text-blue-700 dark:hover:text-blue-300 hover:shadow-sm active:scale-95 transition-all"
+            className="text-xs font-medium px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 hover:border-blue-600 dark:hover:border-blue-400 hover:text-blue-800 dark:hover:text-blue-200 transition-colors"
           >
             {s.label}
           </button>
@@ -494,32 +493,39 @@ function ChatBubble({
       <Avatar isUser={isUser} />
 
       <div className={`flex flex-col min-w-0 ${isUser ? 'items-end' : 'items-start'}`}>
-        <span className={`text-[10px] font-semibold uppercase tracking-widest mb-1 ${isUser ? 'text-blue-400' : 'text-gray-400'}`}>
+        <span
+          className={`text-xs font-semibold mb-1 ${
+            isUser
+              ? 'text-blue-800 dark:text-blue-300'
+              : 'text-slate-700 dark:text-slate-300'
+          }`}
+        >
           {isUser ? tr('you') : tr('sela')}
         </span>
 
         <div
-          className={`max-w-[min(340px,78vw)] px-4 py-3 rounded-2xl text-sm leading-relaxed shadow-sm transition-colors
+          className={`max-w-[min(460px,84vw)] px-4 py-3 rounded-2xl text-sm leading-relaxed shadow-sm transition-colors
             ${isUser
-              ? 'bg-blue-50/90 dark:bg-blue-900/40 text-gray-700 dark:text-blue-100 rounded-tr-sm border border-blue-100/60 dark:border-blue-800/50'
-              : 'bg-white/90 dark:bg-slate-800/90 text-gray-600 dark:text-gray-200 rounded-tl-sm border border-gray-100/80 dark:border-white/5'
+              ? 'bg-blue-50 dark:bg-blue-950/85 text-slate-900 dark:text-slate-50 rounded-tr-sm border border-blue-200 dark:border-blue-800'
+              : 'bg-white dark:bg-[#131b2e] text-slate-900 dark:text-slate-100 rounded-tl-sm border border-slate-200 dark:border-slate-700'
             }`}
         >
           {gambar && (
             <img
               src={gambar}
               alt={tr('photoFromCamera')}
-              className="mb-2 w-44 rounded-xl border border-black/5 dark:border-white/10 shadow-sm"
+              className="mb-2 w-44 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm"
               loading="lazy"
             />
           )}
 
           {isLoading ? (
-            // Animasi 3 titik bergerak (thinking/loading indicator)
-            <span className="flex gap-1.5 items-center h-4 px-1">
-              <span className="w-2 h-2 rounded-full bg-gray-400 dark:bg-gray-500 animate-bounce [animation-delay:-0.3s]" />
-              <span className="w-2 h-2 rounded-full bg-gray-400 dark:bg-gray-500 animate-bounce [animation-delay:-0.15s]" />
-              <span className="w-2 h-2 rounded-full bg-gray-400 dark:bg-gray-500 animate-bounce" />
+            <span className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 py-0.5">
+              <span
+                className="inline-block w-3.5 h-3.5 rounded-full border-2 border-blue-600 dark:border-blue-400 border-t-transparent animate-spin"
+                aria-hidden="true"
+              />
+              <span>Sedang menyusun jawaban…</span>
             </span>
           ) : tampilkanVisualizer ? (
             <Visualizer volume={volume} label={tr('selaSpeaking')} />
@@ -527,7 +533,7 @@ function ChatBubble({
             <>
               <ChatContent text={terlihat} qrVisibleMs={qrVisibleMs} tampilkanPeta={!isUser} />
               {!selesai && (
-                <span className="inline-block w-[2px] h-3.5 align-middle ml-0.5 bg-blue-500/70 dark:bg-blue-400/70 animate-pulse" />
+                <span className="inline-block w-[2px] h-3.5 align-middle ml-0.5 bg-blue-600 dark:bg-blue-400" />
               )}
             </>
           )}

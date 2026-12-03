@@ -187,6 +187,14 @@ class SelaBridge:
         # Slot lipsync (diisi dari thread audio, dibaca dari loop asyncio).
         self._lip_volume = 0.0
         self._lip_viseme = "sil"
+        self._lip_weights: dict[str, float] = {
+            "a": 0.0,
+            "i": 0.0,
+            "u": 0.0,
+            "e": 0.0,
+            "o": 0.0,
+        }
+        self._lip_sample_rate = 24000
         self._lip_at = 0.0
 
         # Teks terakhir yang dikirim pengguna, untuk menyaring gemanya.
@@ -194,6 +202,15 @@ class SelaBridge:
 
         self._lip_task: Optional[asyncio.Task] = None
         self._running = False
+
+    def set_output_sample_rate(self, sample_rate: int | float | None) -> None:
+        """Perbarui laju sampel output agar analisis viseme selaras dengan hardware aktif."""
+        try:
+            sr = int(sample_rate or 0)
+            if 8000 <= sr <= 192000:
+                self._lip_sample_rate = sr
+        except Exception:
+            pass
 
     def teks_layak_tampil(self, teks: str) -> bool:
         """Apakah teks dari mesin AI layak muncul sebagai gelembung obrolan.
@@ -354,9 +371,8 @@ class SelaBridge:
             elif cmd == "abort":
                 await self._emit(Events.UI_ABORT_REQUEST)
 
-            elif cmd == "siap_siaga":
-                # Dipancarkan setiap pengguna berpindah halaman agar
-                # sambungan dan sesi dengar selalu siap.
+            elif cmd in ("siap_siaga", "reconnect"):
+                # Pastikan sambungan ke server siap; juga membangkitkan mode siaga.
                 await self._emit(Events.UI_READY_REQUEST)
 
             elif cmd == "open_settings":
@@ -453,11 +469,37 @@ class SelaBridge:
 
     async def _on_protocol_connected(self, data: Any = None) -> None:
         self._snapshot["connected"] = True
-        await self.broadcast({"t": "status", "status": "Terhubung", "connected": True})
+        self._snapshot["standby"] = False
+        self._snapshot["status"] = "Terhubung"
+        await self.broadcast(
+            {"t": "status", "status": "Terhubung", "connected": True, "standby": False}
+        )
 
     async def _on_protocol_disconnected(self, data: Any = None) -> None:
+        # Jika server menutup kanal diam secara normal (code 1000/1001/1005),
+        # koneksi internet tetap sehat; pertahankan status Siap (siaga) agar UI
+        # tidak menampilkan kesalahan merah palsu saat aplikasi didiamkan lama.
+        clean = isinstance(data, dict) and data.get("clean") is True
+        if clean:
+            self._snapshot["connected"] = True
+            self._snapshot["standby"] = True
+            self._snapshot["status"] = "Siap"
+            await self.broadcast(
+                {
+                    "t": "status",
+                    "status": "Siap",
+                    "connected": True,
+                    "standby": True,
+                }
+            )
+            return
+
         self._snapshot["connected"] = False
-        await self.broadcast({"t": "status", "status": "Terputus", "connected": False})
+        self._snapshot["standby"] = False
+        self._snapshot["status"] = "Terputus"
+        await self.broadcast(
+            {"t": "status", "status": "Terputus", "connected": False, "standby": False}
+        )
 
     async def _on_protocol_reconnecting(self, data: Any = None) -> None:
         """Sambung-ulang otomatis sedang berjalan.
@@ -470,16 +512,19 @@ class SelaBridge:
         percobaan = int(info.get("attempt") or 0)
         maks = int(info.get("max") or 0)
         self._snapshot["connected"] = False
+        self._snapshot["standby"] = False
         teks = (
             f"Menyambung ulang… ({percobaan}/{maks})"
             if percobaan and maks
-            else "Menyambung ulang…"
+            else "Menunggu jaringan pulih…"
         )
+        self._snapshot["status"] = teks
         await self.broadcast(
             {
                 "t": "status",
                 "status": teks,
                 "connected": False,
+                "standby": False,
                 "reconnect": {"attempt": percobaan, "max": maks},
             }
         )
@@ -506,28 +551,46 @@ class SelaBridge:
             # Centroid spektral sederhana -> perkiraan bentuk mulut (viseme).
             n = min(len(mono), 1024)
             spectrum = np.abs(np.fft.rfft(mono[:n] * np.hanning(n)))
-            freqs = np.fft.rfftfreq(n, d=1.0 / 16000.0)
+            sr = float(getattr(self, "_lip_sample_rate", 24000) or 24000)
+            freqs = np.fft.rfftfreq(n, d=1.0 / sr)
             total = float(spectrum.sum())
-            centroid = float((spectrum * freqs).sum() / total) if total > 0 else 0.0
+            if total <= 0:
+                self._lip_volume = 0.0
+                self._lip_viseme = "sil"
+                self._lip_weights = {"a": 0.0, "i": 0.0, "u": 0.0, "e": 0.0, "o": 0.0}
+                return
 
-            if centroid < 450:
-                viseme = "o"
-            elif centroid < 900:
-                viseme = "u"
-            elif centroid < 1600:
-                viseme = "a"
-            elif centroid < 2600:
-                viseme = "e"
-            else:
-                viseme = "i"
+            def _band(lo: float, hi: float) -> float:
+                mask = (freqs >= lo) & (freqs < hi)
+                return float(spectrum[mask].sum()) / total if np.any(mask) else 0.0
+
+            b_low = _band(110.0, 420.0)       # vokal tertutup / bulat (u, o)
+            b_f1 = _band(420.0, 950.0)        # F1 rahang terbuka (a, o)
+            b_f2m = _band(950.0, 1900.0)      # F2 tengah (a, e)
+            b_f2h = _band(1900.0, 3500.0)     # F2 vokal depan tinggi (i, e)
+            b_sib = _band(3500.0, 7000.0)     # frikatif/konsonan (meredam bukaan berlebih)
+
+            damp = max(0.35, 1.0 - b_sib * 1.15)
+            raw_w = {
+                "a": min(1.0, (b_f1 * 1.7 + b_f2m * 0.9) * damp),
+                "o": min(1.0, (b_low * 1.1 + b_f1 * 1.3) * damp),
+                "u": min(1.0, (b_low * 1.9 + b_f1 * 0.4) * damp),
+                "e": min(1.0, (b_f2m * 1.4 + b_f2h * 0.9) * damp),
+                "i": min(1.0, (b_f2h * 1.9 + b_sib * 0.35) * damp),
+            }
+            w_sum = sum(raw_w.values()) or 1.0
+            weights = {k: round(min(1.0, (v / w_sum) * 1.65), 3) for k, v in raw_w.items()}
+            viseme = max(raw_w, key=raw_w.get)
 
             self._lip_volume = min(1.0, rms * LIP_GAIN)
             self._lip_viseme = viseme
+            self._lip_weights = weights
             self._lip_at = time.time()
         except Exception:
             # Thread audio: jangan pernah melempar exception ke callback.
             self._lip_volume = 0.0
             self._lip_viseme = "sil"
+            self._lip_weights = {"a": 0.0, "i": 0.0, "u": 0.0, "e": 0.0, "o": 0.0}
 
     async def _loop_lipsync(self) -> None:
         """Kirim data lipsync secara berkala selama ada klien."""
@@ -541,6 +604,7 @@ class SelaBridge:
                 if self._lip_volume > 0 and time.time() - self._lip_at > 0.25:
                     self._lip_volume = 0.0
                     self._lip_viseme = "sil"
+                    self._lip_weights = {"a": 0.0, "i": 0.0, "u": 0.0, "e": 0.0, "o": 0.0}
                 # Hindari paket identik beruntun saat hening.
                 if self._lip_volume <= 0 and last_sent <= 0:
                     continue
@@ -550,6 +614,7 @@ class SelaBridge:
                         "t": "lip",
                         "v": round(self._lip_volume, 3),
                         "viseme": self._lip_viseme,
+                        "w": dict(self._lip_weights),
                     }
                 )
             except asyncio.CancelledError:

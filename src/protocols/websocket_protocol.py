@@ -63,6 +63,12 @@ class WebsocketProtocol(Protocol):
             logger.warning("连接正在关闭中，取消新的连接尝试")
             return False
 
+        # Pastikan tugas pembaca dan soket lama bersih sebelum membuka sesi baru
+        if self.websocket is not None or (
+            self._message_task is not None and not self._message_task.done()
+        ):
+            await self._do_cleanup()
+
         try:
             # 在连接时创建 Event，确保在正确的事件循环中
             self.hello_received = asyncio.Event()
@@ -79,8 +85,8 @@ class WebsocketProtocol(Protocol):
                     uri=self.WEBSOCKET_URL,
                     ssl=current_ssl_context,
                     additional_headers=self.HEADERS,
-                    ping_interval=20,
-                    ping_timeout=20,
+                    ping_interval=15,
+                    ping_timeout=15,
                     close_timeout=10,
                     open_timeout=5,
                     max_size=10 * 1024 * 1024,
@@ -93,8 +99,8 @@ class WebsocketProtocol(Protocol):
                     self.WEBSOCKET_URL,
                     ssl=current_ssl_context,
                     extra_headers=self.HEADERS,
-                    ping_interval=20,
-                    ping_timeout=20,
+                    ping_interval=15,
+                    ping_timeout=15,
                     close_timeout=10,
                     open_timeout=5,
                     max_size=10 * 1024 * 1024,
@@ -129,6 +135,7 @@ class WebsocketProtocol(Protocol):
                 await asyncio.wait_for(self.hello_received.wait(), timeout=10.0)
                 self.connected = True
                 self._reconnect_attempts = 0  # 重置重连计数
+                self._last_disconnect_clean = False
                 logger.info("已连接到WebSocket服务器")
 
                 # 通知连接状态变化
@@ -139,14 +146,14 @@ class WebsocketProtocol(Protocol):
             except asyncio.TimeoutError:
                 logger.error("等待服务器hello响应超时")
                 await self._do_cleanup()
-                if self._on_network_error:
+                if self._on_network_error and not self._is_reconnecting:
                     await self._on_network_error("等待响应超时")
                 return False
 
         except Exception as e:
             logger.error(f"WebSocket连接失败: {e}", exc_info=True)
             await self._do_cleanup()
-            if self._on_network_error:
+            if self._on_network_error and not self._is_reconnecting:
                 await self._on_network_error(f"无法连接服务: {str(e)}")
             return False
 
@@ -387,6 +394,7 @@ class WebsocketProtocol(Protocol):
         关闭音频通道.
         """
         self._is_closing = True
+        self._last_disconnect_clean = True
 
         try:
             self.connected = False

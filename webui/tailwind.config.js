@@ -2,31 +2,45 @@
 export default {
   darkMode: 'class',
   content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
+    './index.html',
+    './src/**/*.{js,ts,jsx,tsx}',
   ],
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: [
+          '"Segoe UI Variable"',
+          '"Segoe UI"',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          '"Noto Sans"',
+          'sans-serif',
+        ],
+        mono: [
+          '"Cascadia Mono"',
+          '"JetBrains Mono"',
+          'ui-monospace',
+          'SFMono-Regular',
+          'monospace',
+        ],
       },
       colors: {
         sela: {
-          50: '#f0f5ff',
-          100: '#e0eaff',
-          200: '#c7d9ff',
-          300: '#a4bfff',
-          400: '#7c9fff',
-          500: '#5a7fff',
-          600: '#3a5ff0',
-          700: '#2a4ad0',
-          800: '#1e3aaa',
-          900: '#162d85',
+          50: '#eef4ff',
+          100: '#dce7fe',
+          200: '#bfd3fe',
+          300: '#93b4fc',
+          400: '#6090fa',
+          500: '#3b6ef6',
+          600: '#2554eb',
+          700: '#1d4ed8',
+          800: '#1e3fa8',
+          900: '#1e3584',
         },
       },
       keyframes: {
         waveBar: {
-          '0%, 100%': { transform: 'scaleY(0.3)' },
+          '0%, 100%': { transform: 'scaleY(0.32)' },
           '50%': { transform: 'scaleY(1)' },
         },
         slideInLeft: {
@@ -34,12 +48,8 @@ export default {
           '100%': { transform: 'translateX(0)' },
         },
         fadeIn: {
-          '0%': { opacity: '0', transform: 'translateY(8px)' },
+          '0%': { opacity: '0', transform: 'translateY(6px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
-        },
-        pulse: {
-          '0%, 100%': { opacity: '1' },
-          '50%': { opacity: '0.5' },
         },
       },
       animation: {
@@ -48,8 +58,8 @@ export default {
         'wave-3': 'waveBar 1s ease-in-out infinite 0.3s',
         'wave-4': 'waveBar 1s ease-in-out infinite 0.45s',
         'wave-5': 'waveBar 1s ease-in-out infinite 0.6s',
-        'slide-in-left': 'slideInLeft 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-        'fade-in': 'fadeIn 0.4s ease-out',
+        'slide-in-left': 'slideInLeft 0.25s cubic-bezier(0.22, 1, 0.36, 1)',
+        'fade-in': 'fadeIn 0.25s ease-out',
       },
     },
   },

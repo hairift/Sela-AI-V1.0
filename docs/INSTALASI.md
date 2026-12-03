@@ -8,9 +8,9 @@ Pilih bagian sesuai sistem operasi Anda.
 
 ### Cara cepat (dari sumber)
 
-1. Pasang **Python 3.12** — <https://www.python.org/downloads/>
+1. Pasang **Python 3.12**: <https://www.python.org/downloads/>
    Centang **"Add python.exe to PATH"** saat memasang.
-2. Pasang **Node.js LTS** — <https://nodejs.org/>
+2. Pasang **Node.js LTS**: <https://nodejs.org/>
 3. Buka folder proyek, klik dua kali **`run_windows.bat`**.
 
 Skrip akan membangun antarmuka web, membuat virtual environment, memasang
@@ -62,7 +62,7 @@ sela-ai
 
 ---
 
-## Raspberry Pi 4B (RAM 2 GB) — target utama
+## Raspberry Pi 4B (RAM 2 GB): target utama
 
 Sistem: **Raspberry Pi OS 64-bit (Bookworm)**.
 
@@ -152,7 +152,7 @@ bash run_macos.command
 ```
 
 Pemasangan dari `.dmg`: buka DMG, seret **SELA AI** ke folder Applications.
-Saat pertama dijalankan, macOS akan meminta izin **mikrofon** — setujui agar
+Saat pertama dijalankan, macOS akan meminta izin **mikrofon**; setujui agar
 fitur suara berfungsi.
 
 ---

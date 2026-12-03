@@ -29,6 +29,8 @@ class AudioPlugin(Plugin):
         self.codec: AudioCodec | None = None
         self._send_sem = asyncio.Semaphore(MAX_CONCURRENT_AUDIO_SENDS)
         self._in_silence_period = False
+        self._device_watch_task: asyncio.Task | None = None
+        self._last_device_sig: tuple[str, str] | None = None
 
     async def setup(self, ctx: "PluginContext", cmd: "PluginCommands") -> None:
         await super().setup(ctx, cmd)
@@ -60,6 +62,67 @@ class AudioPlugin(Plugin):
         await super().start()
         if self.codec and not self.failed:
             await self._publish_audio_codec(self.codec)
+            self._start_device_watcher()
+
+    def _start_device_watcher(self) -> None:
+        """Pantau perubahan perangkat audio default OS (HDMI/Bluetooth/headset)."""
+        if self._device_watch_task and not self._device_watch_task.done():
+            return
+        try:
+            loop = asyncio.get_running_loop()
+            self._device_watch_task = loop.create_task(
+                self._watch_system_audio_defaults(), name="audio:device_watcher"
+            )
+        except Exception as e:
+            logger.debug(f"AudioPlugin: watcher gagal dimulai: {e}")
+
+    def _should_follow_system_default(self) -> bool:
+        try:
+            cfg = self._ctx.get_config() if self._ctx else None
+            if not cfg:
+                return True
+            out_mode = cfg.get_config("AUDIO_DEVICES.output_device_mode", "system_default")
+            in_mode = cfg.get_config("AUDIO_DEVICES.input_device_mode", "system_default")
+            return out_mode != "manual" or in_mode != "manual"
+        except Exception:
+            return True
+
+    async def _watch_system_audio_defaults(self) -> None:
+        from src.utils.audio_utils import get_system_default_audio_signature
+
+        try:
+            self._last_device_sig = await asyncio.to_thread(
+                get_system_default_audio_signature
+            )
+            while self.codec and not self.failed:
+                await asyncio.sleep(2.5)
+                if not self.codec or not self._should_follow_system_default():
+                    continue
+                if self._ctx and self._ctx.is_speaking():
+                    continue
+                sig = await asyncio.to_thread(get_system_default_audio_signature)
+                if not any(sig):
+                    continue
+                if self._last_device_sig is None:
+                    self._last_device_sig = sig
+                    continue
+                if sig != self._last_device_sig:
+                    await asyncio.sleep(0.4)
+                    sig_confirmed = await asyncio.to_thread(
+                        get_system_default_audio_signature
+                    )
+                    self._last_device_sig = sig_confirmed or sig
+                    if not self.codec:
+                        break
+                    logger.info(
+                        "Perangkat audio default sistem berubah (speaker eksternal/HDMI/Bluetooth); "
+                        "memuat ulang aliran audio"
+                    )
+                    await self.codec.reload_devices(reenumerate=True)
+        except asyncio.CancelledError:
+            return
+        except Exception as e:
+            logger.debug(f"AudioPlugin: pemantau perangkat berhenti: {e}")
 
     async def _publish_audio_codec(self, codec) -> None:
         """向订阅者（如 MusicPlayer）发布 AudioCodec 实例或 None."""
@@ -209,6 +272,14 @@ class AudioPlugin(Plugin):
             async def _cleanup():
                 """音频编解码器完整清理：先通知订阅者清 codec，再 close."""
                 import gc
+
+                if self._device_watch_task and not self._device_watch_task.done():
+                    self._device_watch_task.cancel()
+                    try:
+                        await self._device_watch_task
+                    except (asyncio.CancelledError, Exception):
+                        pass
+                    self._device_watch_task = None
 
                 try:
                     # Music 收到 None 会自行 stop；完整 detach 由 mcp/容器负责

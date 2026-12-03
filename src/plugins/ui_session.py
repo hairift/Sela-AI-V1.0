@@ -109,17 +109,7 @@ class SessionActions:
         return ListeningMode.REALTIME if aec else ListeningMode.AUTO_STOP
 
     async def _ensure_listen_session(self) -> bool:
-        """Pastikan ada sesi dengar yang benar-benar hidup sebelum kirim teks.
-
-        Server sering membuang ``detect`` yang dikirim selagi idle, jadi sesi
-        dengar dibuka lebih dulu ("先听再发"). Yang perlu dijaga: status
-        LISTENING saja BUKAN bukti sesi itu ada. Bawaan kiblat menaikkan status
-        ke LISTENING setiap kanal audio dibuka (``_on_audio_channel_opened``),
-        termasuk saat aplikasi web baru dibuka dan belum ada sesi dengar sama
-        sekali. Bila keadaan semu itu dipercaya, ``detect`` dikirim tanpa sesi
-        dan jawabannya tidak pernah datang. Karena itu sesi selalu dibuka ulang
-        bila perekaman belum benar-benar berjalan.
-        """
+        """Pastikan ada sesi dengar yang benar-benar hidup sebelum kirim teks."""
         if self._ctx.is_listening() and self._ctx.should_capture_audio():
             return True
         if not await self._cmd.connect_protocol(keep_idle=True):

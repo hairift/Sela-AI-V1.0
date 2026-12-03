@@ -10,7 +10,7 @@ Lakukan berurutan. Setiap langkah punya **cara memeriksa** dan **yang diharapkan
 python main.py --doctor
 ```
 
-**Diharapkan:** semua `[ OK ]`. Bila ada `[GAGAL]`, perbaiki dulu — lihat
+**Diharapkan:** semua `[ OK ]`. Bila ada `[GAGAL]`, perbaiki dulu: lihat
 [`PERBAIKAN.md`](PERBAIKAN.md).
 
 ---
@@ -88,7 +88,7 @@ Saat SELA berbicara, perhatikan mulut avatar.
 
 ### 5b. Lipsync pada kedua versi model 3D
 
-SELA punya dua paket model 3D. Ulangi pemeriksaan di atas untuk **kedua versi** —
+SELA punya dua paket model 3D. Ulangi pemeriksaan di atas untuk **kedua versi** -
 ganti versinya di **Pengaturan → Model 3D SELA**, kembali ke beranda, lalu
 periksa lagi.
 
@@ -176,7 +176,7 @@ Buka **Bantuan**.
 
 ## 13. Bahasa
 
-**Diperiksa:** telusuri seluruh antarmuka — menu, tombol, status, pengaturan,
+**Diperiksa:** telusuri seluruh antarmuka: menu, tombol, status, pengaturan,
 bantuan.
 
 **Diharapkan:** **100% Bahasa Indonesia**, tidak ada karakter Tionghoa atau

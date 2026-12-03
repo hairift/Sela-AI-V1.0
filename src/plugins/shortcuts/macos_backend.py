@@ -6,6 +6,7 @@
 
 import asyncio
 import sys
+import threading
 from typing import Callable, Dict, Optional
 
 from src.logging import get_logger
@@ -75,6 +76,9 @@ class MacOSShortcutBackend(ShortcutBackend):
         self._registered_hotkeys: Dict[int, str] = {}  # hotkey_id -> name
         self._next_hotkey_id = 1
         self._monitor_thread = None
+        self._cf_run_loop = None
+        self._tap_ready = threading.Event()
+        self._tap_error: Optional[Exception] = None
         self._pressed_modifiers = 0
         self._check_interval = 5.0  # 健康检查间隔（秒）
         self._health_check_task = None
@@ -85,8 +89,15 @@ class MacOSShortcutBackend(ShortcutBackend):
             return True
 
         try:
-            # 创建事件监听
-            self._create_event_tap()
+            self._tap_ready.clear()
+            self._tap_error = None
+            self._monitor_thread = threading.Thread(
+                target=self._run_event_loop, daemon=True, name="macos:shortcuts"
+            )
+            self._monitor_thread.start()
+            await asyncio.to_thread(self._tap_ready.wait, 2.0)
+            if self._tap_error is not None:
+                raise self._tap_error
             self._running = True
 
             # 启动健康检查
@@ -97,6 +108,17 @@ class MacOSShortcutBackend(ShortcutBackend):
         except Exception as e:
             logger.error(f"启动 macOS 快捷键监听失败: {e}", exc_info=True)
             return False
+
+    def _run_event_loop(self) -> None:
+        """Jalankan CFRunLoop khusus agar Event Tap menerima input di thread latar."""
+        try:
+            self._cf_run_loop = Quartz.CFRunLoopGetCurrent()
+            self._create_event_tap()
+            self._tap_ready.set()
+            Quartz.CFRunLoopRun()
+        except Exception as e:
+            self._tap_error = e
+            self._tap_ready.set()
 
     def _create_event_tap(self):
         """创建 Quartz Event Tap."""
@@ -183,25 +205,31 @@ class MacOSShortcutBackend(ShortcutBackend):
         # 停止健康检查
         if self._health_check_task:
             self._health_check_task.cancel()
-            # concurrent.futures.Future 不能直接 await，需要特殊处理
             try:
-                # 等待 Future 完成（忽略取消异常）
-                self._health_check_task.result(timeout=1.0)
-            except Exception as e:
-                logger.debug(f"MacOS 健康检查超时: {e}")
+                await asyncio.wait_for(
+                    asyncio.wrap_future(self._health_check_task), timeout=1.0
+                )
+            except (asyncio.CancelledError, asyncio.TimeoutError, Exception) as e:
+                logger.debug(f"MacOS 健康检查停止: {e}")
             self._health_check_task = None
 
-        # 移除 event tap
+        # 移除 event tap dan hentikan CFRunLoop di thread-nya
         if self._tap:
             Quartz.CGEventTapEnable(self._tap, False)
-            if self._run_loop_source:
+            if self._run_loop_source and self._cf_run_loop:
                 Quartz.CFRunLoopRemoveSource(
-                    Quartz.CFRunLoopGetCurrent(),
+                    self._cf_run_loop,
                     self._run_loop_source,
                     Quartz.kCFRunLoopCommonModes,
                 )
             self._tap = None
             self._run_loop_source = None
+        if self._cf_run_loop:
+            try:
+                Quartz.CFRunLoopStop(self._cf_run_loop)
+            except Exception:
+                pass
+            self._cf_run_loop = None
 
         logger.info("macOS 全局快捷键监听已停止")
 

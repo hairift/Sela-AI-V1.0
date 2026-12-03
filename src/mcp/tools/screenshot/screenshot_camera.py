@@ -362,11 +362,14 @@ class ScreenshotCamera(BaseCamera):
                 f"Capturing screenshot with Linux screenshot commands, display_id: {display_id}"
             )
 
-            # 尝试不同的Linux截图工具
+            #Mendukung Wayland (grim/spectacle) serta X11 (gnome-screenshot/scrot/import).
             screenshot_commands = [
+                ["grim"],  # Wayland / Raspberry Pi OS Bookworm (labwc/wayfire)
+                ["spectacle", "-b", "-n", "-o"],  # KDE Wayland/X11
+                ["xfce4-screenshooter", "-f", "-s"],  # XFCE
                 ["gnome-screenshot", "-f"],  # GNOME
-                ["scrot"],  # scrot
-                ["import", "-window", "root"],  # ImageMagick
+                ["scrot"],  # X11 scrot
+                ["import", "-window", "root"],  # ImageMagick X11
             ]
 
             for cmd_base in screenshot_commands:

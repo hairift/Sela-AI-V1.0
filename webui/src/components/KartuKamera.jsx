@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 /**
  * Kartu kamera melayang yang bisa digeser.
  *
@@ -222,18 +221,18 @@ export default function KartuKamera({
       }`}
       style={{ left: posisiTampil.x, top: posisiTampil.y, width: UKURAN }}
     >
-      <div className="rounded-2xl overflow-hidden bg-white/92 dark:bg-slate-900/92 backdrop-blur-xl border border-white/60 dark:border-slate-700/60 shadow-2xl">
+      <div className="rounded-2xl overflow-hidden bg-white/95 dark:bg-[#131b2e]/95 border border-slate-200 dark:border-slate-700 shadow-lg">
         {/* Bilah geser */}
         <div
           onPointerDown={mulaiSeret}
           onPointerMove={seretKartu}
           onPointerUp={lepasSeret}
           onPointerCancel={lepasSeret}
-          className="flex items-center justify-between gap-1 px-2 py-1.5 cursor-grab active:cursor-grabbing bg-gray-50/80 dark:bg-slate-800/80"
+          className="flex items-center justify-between gap-1 px-2.5 py-1.5 cursor-grab active:cursor-grabbing bg-slate-50 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700"
           title={t.id.cameraDrag}
         >
-          <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
-            <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
+          <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <svg className="w-3.5 h-3.5 text-slate-500 dark:text-slate-300" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="9" cy="6" r="1.6" /><circle cx="15" cy="6" r="1.6" />
               <circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" />
               <circle cx="9" cy="18" r="1.6" /><circle cx="15" cy="18" r="1.6" />
@@ -241,7 +240,7 @@ export default function KartuKamera({
             {t.id.cameraCard}
             {siap && (
               <span
-                className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"
+                className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400"
                 title={t.id.cameraLive}
               />
             )}
@@ -250,27 +249,19 @@ export default function KartuKamera({
             type="button"
             data-kamera-lipat="1"
             onClick={onTutup}
-            /* WAJIB: hentikan pointerdown agar bilah geser tidak memulai
-               penyeretan. Tanpa ini `mulaiSeret` memasang
-               `setPointerCapture` pada bilah geser, dan sesuai spesifikasi
-               peramban event `click` lalu diarahkan ke PEMEGANG CAPTURE -
-               bukan ke tombol ini. Akibatnya `onClick` tidak pernah berjalan
-               dan kartu tidak bisa dilipat dengan tetikus sungguhan.
-               (Uji lama memakai `element.click()` yang tidak memicu event
-               pointer, sehingga cacat ini lolos.) */
             onPointerDown={(e) => e.stopPropagation()}
-            className="w-5 h-5 rounded-lg flex items-center justify-center text-gray-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-all"
+            className="w-6 h-6 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/60 transition-colors"
             title={t.id.cameraHide}
             aria-label={t.id.cameraHide}
           >
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.6} viewBox="0 0 24 24">
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.4} viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
           </button>
         </div>
 
         {/* Pratinjau */}
-        <div className="relative bg-slate-900 aspect-[4/3]">
+        <div className="relative bg-slate-950 aspect-[4/3]">
           <video
             ref={videoRef}
             playsInline
@@ -279,7 +270,7 @@ export default function KartuKamera({
           />
           {!siap && (
             <div className="absolute inset-0 flex items-center justify-center px-3 text-center">
-              <p className="text-[10px] leading-snug text-gray-300">
+              <p className="text-xs leading-snug text-slate-200">
                 {galat || t.id.cameraStarting}
               </p>
             </div>
@@ -294,7 +285,7 @@ export default function KartuKamera({
             data-kamera-ambil="1"
             onClick={() => ambilFoto('pengguna')}
             disabled={!siap}
-            className="w-full text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+            className="w-full text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-700 text-white hover:bg-blue-800 disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
           >
             {t.id.cameraTake}
           </button>

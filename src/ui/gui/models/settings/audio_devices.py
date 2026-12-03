@@ -179,6 +179,7 @@ class SettingsAudioDevicesMixin:
             device = self._input_devices[index]
             self._set_value("AUDIO_DEVICES.input_device_id", device["index"])
             self._set_value("AUDIO_DEVICES.input_device_name", device["raw_name"])
+            self._set_value("AUDIO_DEVICES.input_device_mode", "manual")
             self._set_value("AUDIO_DEVICES.input_sample_rate", device["sample_rate"])
             self._set_value("AUDIO_DEVICES.input_channels", min(device["channels"], 1))
             logger.info(f"选择输入设备: {device['name']}")
@@ -206,6 +207,7 @@ class SettingsAudioDevicesMixin:
             device = self._output_devices[index]
             self._set_value("AUDIO_DEVICES.output_device_id", device["index"])
             self._set_value("AUDIO_DEVICES.output_device_name", device["raw_name"])
+            self._set_value("AUDIO_DEVICES.output_device_mode", "manual")
             self._set_value("AUDIO_DEVICES.output_sample_rate", device["sample_rate"])
             self._set_value("AUDIO_DEVICES.output_channels", min(device["channels"], 2))
             logger.info(f"选择输出设备: {device['name']}")

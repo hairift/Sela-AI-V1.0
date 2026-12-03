@@ -78,9 +78,9 @@ class ProtocolTransport:
         # halaman. Itulah keluhan "si AI ga selalu menyambung terus".
         #
         # Penutupan NORMAL oleh server (kode 1000/1001/1005, mis. sesi selesai)
-        # tetap tidak memicu sambung-ulang: `_handle_connection_loss(clean=True)`
-        # keluar lebih dulu. Perilaku itu sengaja dipertahankan.
-        self._protocol.enable_auto_reconnect(True, max_attempts=8)
+        # memindahkan UI ke mode Siaga (bukan "Terputus"), sedangkan putus tak terduga
+        # memicu sambung-ulang otomatis persisten hingga jaringan kembali pulih.
+        self._protocol.enable_auto_reconnect(True, max_attempts=8, continuous=True)
 
     def set_audio_handler(self, handler: Optional[AudioCallback]) -> None:
         self._incoming_audio_handler = handler
@@ -252,8 +252,9 @@ class ProtocolTransport:
 
     async def _on_audio_channel_closed(self) -> None:
         logger.info("协议通道已关闭")
+        clean = bool(getattr(self._protocol, "last_disconnect_clean", False))
         await self._event_bus.emit(Events.AUDIO_CHANNEL_CLOSED)
-        await self._event_bus.emit(Events.PROTOCOL_DISCONNECTED)
+        await self._event_bus.emit(Events.PROTOCOL_DISCONNECTED, {"clean": clean})
 
     def _on_reconnecting(self, attempt: int = 0, maks: int = 0) -> None:
         """Callback sinkron dari protokol saat sambung-ulang dimulai.
@@ -290,6 +291,9 @@ class ProtocolTransport:
         async with self._connect_lock:
             if self.is_audio_channel_opened():
                 return True
+
+            if hasattr(self._protocol, "reset_closing"):
+                self._protocol.reset_closing()
 
             try:
                 opened = await asyncio.wait_for(

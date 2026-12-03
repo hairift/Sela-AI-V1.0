@@ -24,8 +24,8 @@ Hasilnya ada di folder **`installer/`**.
 | Tahap | Status |
 | --- | --- |
 | Antarmuka web (`npm run build`) | ✅ Terverifikasi |
-| PyInstaller (paket aplikasi) | ✅ Terverifikasi di Windows — `dist/sela-ai/sela-ai.exe` berjalan, `--doctor` 11/11 |
-| **Installer Windows (.exe)** | ✅ **Terverifikasi** — `installer/sela-ai-1.0.0-x86_64.exe` (122,6 MB) |
+| PyInstaller (paket aplikasi) | ✅ Terverifikasi di Windows: `dist/sela-ai/sela-ai.exe` berjalan, `--doctor` 11/11 |
+| **Installer Windows (.exe)** | ✅ **Terverifikasi**: `installer/sela-ai-1.0.0-x86_64.exe` (122,6 MB) |
 | Installer Linux (.deb) | ⏳ Belum dijalankan (butuh `dpkg-dev`, jalankan di Linux/Pi) |
 | Installer macOS (.dmg) | ⏳ Belum dijalankan (butuh `hdiutil`, jalankan di macOS) |
 
@@ -66,7 +66,7 @@ scripts\build_windows.bat
 > menyesatkan `[WinError 5] Access is denied`.
 >
 > `ISCC.exe` (stub installer) adalah program **32-bit**. Itu normal untuk Inno
-> Setup — installer tetap berjalan di Windows 64-bit dan memasang aplikasi
+> Setup; installer tetap berjalan di Windows 64-bit dan memasang aplikasi
 > 64-bit.
 
 ### Tentang installer yang dihasilkan
@@ -112,7 +112,7 @@ installer 1.0.0 hanya 25,7% (icon bawaan Inno Setup).
 
 ### Alternatif tanpa instalasi (portable)
 
-Folder `dist\sela-ai\` bersifat **mandiri** — seluruh isi aplikasi ada di dalam
+Folder `dist\sela-ai\` bersifat **mandiri**; seluruh isi aplikasi ada di dalam
 `_internal\`. Untuk kios yang tidak ingin memasang apa pun, cukup:
 
 1. Salin folder `dist\sela-ai\` ke flashdisk / perangkat target.
@@ -180,7 +180,7 @@ masing-masing mesin, atau gunakan alur CI di `.github/workflows/build.yml`.
 | --- | --- | --- |
 | `name` | `sela-ai` | Nama paket (ASCII) |
 | `display_name` | `SELA AI` | Nama tampilan |
-| `pyinstaller.add_data` | `…`, `webui/dist:webui/dist` | **Wajib** — antarmuka web ikut dikemas |
+| `pyinstaller.add_data` | `…`, `webui/dist:webui/dist` | **Wajib**: antarmuka web ikut dikemas |
 | `platforms.macos.bundle_identifier` | `id.ac.ucic.sela-ai` | ID bundel macOS |
 | `platforms.macos.*_usage_description` | … | Alasan akses mikrofon/kamera (wajib di macOS) |
 | `platforms.windows.inno_setup` | … | Ikon desktop, Start Menu |
@@ -224,8 +224,8 @@ git push --tags
 | Gejala | Sebab & solusi |
 | --- | --- |
 | `webui/dist/index.html` tidak ada | Jalankan `cd webui && npm install && npm run build` |
-| Antarmuka tampil "belum dibangun" | `webui/dist` tidak ikut dikemas — periksa `add_data` di `build.json` |
+| Antarmuka tampil "belum dibangun" | `webui/dist` tidak ikut dikemas: periksa `add_data` di `build.json` |
 | Inno Setup tidak ditemukan (Windows) | Pasang Inno Setup 6, lalu tambahkan foldernya ke PATH |
 | `dpkg-deb` tidak ditemukan | `sudo apt install dpkg-dev` |
 | Build macOS gagal menandatangani | Normal untuk build lokal; pengguna dapat membuka via *klik kanan → Open* |
-| `.deb` tidak jalan di Raspberry Pi | Paket dibangun untuk arsitektur yang salah — bangun ulang di Pi |
+| `.deb` tidak jalan di Raspberry Pi | Paket dibangun untuk arsitektur yang salah: bangun ulang di Pi |

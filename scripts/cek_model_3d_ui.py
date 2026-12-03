@@ -301,11 +301,15 @@ async def main(url: str) -> int:
             print("")
             print("5) Kembali ke versi terbaru (v1.1) - pilihan bisa dibalik")
             await kirim("Page.navigate", {"url": f"{url.rstrip('/')}/?halaman=pengaturan"})
+            # Tunggu gerbang admin atau halaman pengaturan terbuka.
             for _ in range(60):
-                if await evalx("!!document.querySelector('input[type=password]')"):
+                if await evalx(
+                    "!!document.querySelector('input[type=password]') || [...document.querySelectorAll('h2')].some(h => (h.textContent||'').trim() === 'Model 3D SELA')"
+                ):
                     break
                 await asyncio.sleep(0.5)
-            await evalx(SKRIP_BUKA)
+            if await evalx("!!document.querySelector('input[type=password]')"):
+                await evalx(SKRIP_BUKA)
             await tunggu("[...document.querySelectorAll('h2')].some(h => (h.textContent||'').trim() === 'Model 3D SELA')", batas=45)
             d = await baca()
             aktif = [k["id"] for k in (d.get("kartu") or []) if k["dipakai"] == "1"]

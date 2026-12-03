@@ -157,11 +157,14 @@ export default function App() {
   const {
     terhubung,
     aiTerhubung,
+    aiStandby,
+    statusTeks,
     stateAvatar,
     merekam,
     emosi,
     pesan,
     lip,
+    catatan,
     langkahAlat,
     permintaanFoto,
     aksi,
@@ -171,9 +174,7 @@ export default function App() {
   const [halaman, setHalaman] = useState(halamanAwal)
   const [arsip, setArsip] = useState([])
   const [sesiAktif, setSesiAktif] = useState('live')
-  const [panelTerbuka, setPanelTerbuka] = useState(
-    typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
-  )
+  const [panelTerbuka, setPanelTerbuka] = useState(true)
   const [tema, setTema] = useState(temaAwal)
   const [kameraMelayang, setKameraMelayang] = useState(kameraAwal)
   // Kartu kamera sedang dibentangkan atau dilipat jadi ikon kecil.
@@ -245,6 +246,7 @@ export default function App() {
   // Ikut dihitung ulang saat jendela berubah ukuran, supaya pil tidak pernah
   // tertinggal di luar layar setelah jendela diperkecil.
   const { lebar: lebarJendela, tinggi: tinggiJendela } = useUkuranJendela()
+  const isPortrait = lebarJendela > 0 && (lebarJendela < 1024 || tinggiJendela > lebarJendela)
   const posisiPil = useMemo(
     () => (kameraTerbuka ? null : posisiPilKamera()),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -376,14 +378,7 @@ export default function App() {
   }, [menuTerbuka, halaman])
 
   return (
-    <div className="fixed inset-0 flex flex-col overflow-hidden">
-      {/* Latar gradien bergerak */}
-      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-[#f8faff] dark:bg-slate-950 transition-colors duration-500">
-        <div className="absolute -top-[10%] -left-[10%] w-[50%] h-[50%] rounded-full bg-blue-200/40 dark:bg-blue-900/20 blur-[120px] animate-float-1" />
-        <div className="absolute top-[20%] -right-[10%] w-[45%] h-[45%] rounded-full bg-indigo-200/30 dark:bg-indigo-900/15 blur-[120px] animate-float-2" />
-        <div className="absolute -bottom-[10%] left-[20%] w-[40%] h-[40%] rounded-full bg-sky-100/50 dark:bg-blue-800/20 blur-[120px] animate-float-3" />
-      </div>
-
+    <div className="fixed inset-0 flex flex-col overflow-hidden bg-[#f6f7fb] dark:bg-[#0b101b] text-slate-900 dark:text-slate-50">
       {halaman === 'beranda' ? (
         <>
           <Navbar
@@ -392,42 +387,96 @@ export default function App() {
             setTheme={setTema}
             terhubung={terhubung}
             aiTerhubung={aiTerhubung}
+            aiStandby={aiStandby}
+            statusTeks={statusTeks}
+            onReconnect={aksi.sambungUlang}
           />
 
-          <main className="flex-1 relative flex flex-col overflow-hidden min-h-0">
-            {/* Avatar 3D sebagai latar penuh */}
-            <div className="absolute inset-0 pointer-events-none z-0">
-              <div className="pointer-events-auto w-full h-full">
-                <Avatar3D state={stateAvatar} theme={tema} lip={lip} gerakan={gerakan} />
+          {catatan && (
+            <div
+              role="status"
+              className="shrink-0 px-4 py-2 bg-amber-50 dark:bg-amber-950/80 border-b border-amber-200 dark:border-amber-800 text-xs font-medium text-amber-900 dark:text-amber-200 text-center"
+            >
+              {catatan}
+            </div>
+          )}
+
+          <main
+            className={`flex-1 relative min-h-0 overflow-hidden ${
+              isPortrait
+                ? 'flex flex-col'
+                : panelTerbuka
+                  ? 'grid grid-cols-12'
+                  : 'flex flex-col'
+            }`}
+          >
+            {/* Panggung Avatar 3D + Dok Kontrol Suara */}
+            <div
+              className={`relative flex flex-col min-h-0 overflow-hidden ${
+                isPortrait
+                  ? panelTerbuka
+                    ? 'h-[41%] min-h-[220px] shrink-0'
+                    : 'flex-1'
+                  : panelTerbuka
+                    ? 'col-span-6 h-full'
+                    : 'flex-1 h-full'
+              }`}
+            >
+              <div className="flex-1 min-h-0 relative">
+                <Avatar3D
+                  state={stateAvatar}
+                  emotion={emosi}
+                  theme={tema}
+                  lip={lip}
+                  gerakan={gerakan}
+                  isPortrait={isPortrait}
+                />
+              </div>
+
+              <div className="shrink-0 relative z-20">
+                <VoiceControls
+                  stateAvatar={stateAvatar}
+                  merekam={merekam}
+                  onRekam={aksi.rekamToggle}
+                  terhubung={terhubung}
+                  aiTerhubung={aiTerhubung}
+                  terbuka={panelTerbuka}
+                  isPortrait={isPortrait}
+                />
               </div>
             </div>
 
-            {/* Panel percakapan */}
-            <ChatPanel
-              pesan={pesanTampil}
-              onKirim={kirimPesan}
-              onRekam={aksi.rekamToggle}
-              onSesiBaru={sesiBaru}
-              onTutup={(tutup) => setPanelTerbuka(!tutup)}
-              terbuka={panelTerbuka}
-              stateAvatar={stateAvatar}
-              merekam={merekam}
-              terhubung={terhubung}
-              volume={lip?.v || 0}
-              langkahAlat={langkahAlat}
-              lampiran={lampiranFoto}
-              onHapusLampiran={() => setLampiranFoto(null)}
-            />
+            {/* Panel percakapan terpisah rapi agar tidak menutupi wajah & badan avatar */}
+            <div
+              className={
+                isPortrait
+                  ? panelTerbuka
+                    ? 'flex-1 min-h-0 flex flex-col z-20'
+                    : 'shrink-0 z-20'
+                  : panelTerbuka
+                    ? 'col-span-6 h-full min-h-0 flex flex-col z-20'
+                    : 'absolute bottom-4 right-4 z-20'
+              }
+            >
+              <ChatPanel
+                pesan={pesanTampil}
+                onKirim={kirimPesan}
+                onRekam={aksi.rekamToggle}
+                onSesiBaru={sesiBaru}
+                onTutup={(tutup) => setPanelTerbuka(!tutup)}
+                terbuka={panelTerbuka}
+                stateAvatar={stateAvatar}
+                merekam={merekam}
+                terhubung={terhubung}
+                volume={lip?.v || 0}
+                langkahAlat={langkahAlat}
+                lampiran={lampiranFoto}
+                onHapusLampiran={() => setLampiranFoto(null)}
+                isPortrait={isPortrait}
+              />
+            </div>
 
-            {/* Kamera. Saklar induk di Pengaturan menentukan apakah kamera bisa
-                diakses sama sekali; bila mati, pil kecilnya pun tidak muncul
-                sehingga pengguna tidak punya jalan masuk.
-
-                Bila aktif, kartunya bisa DILIPAT (tombol panah) menjadi pil
-                kecil seperti panel obrolan. Yang penting: melipat hanya
-                menyembunyikan tampilan - komponen kartunya tetap terpasang,
-                sehingga getUserMedia dan bingkai hidup terus berjalan dan SELA
-                tetap bisa menjawab "saya lagi ngapain?" dari kamera. */}
+            {/* Kamera mengambang (kartu + pil terlipat) */}
             {kameraMelayang && (
               <>
                 <KartuKamera
@@ -445,19 +494,19 @@ export default function App() {
                     data-kamera-ikon="1"
                     style={{ left: posisiPil.x, top: posisiPil.y }}
                     className="fixed z-40 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl
-                      bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-white/60 dark:border-slate-700/60
-                      shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95
-                      text-xs font-semibold text-gray-800 dark:text-gray-100 transition-all"
+                      bg-white/95 dark:bg-[#131b2e]/95 border border-slate-200 dark:border-slate-700
+                      shadow-lg hover:bg-slate-50 dark:hover:bg-slate-800
+                      text-xs font-semibold text-slate-900 dark:text-slate-100 transition-colors"
                     title={t.id.cameraShow}
                   >
-                    <span className="p-1.5 rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400">
+                    <span className="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                       <IconLensa />
                     </span>
                     <span>{t.id.cameraOpen}</span>
                     {kameraSiap && (
                       <span
                         data-kamera-live="1"
-                        className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"
+                        className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400"
                         title={t.id.cameraLive}
                       />
                     )}
@@ -465,22 +514,12 @@ export default function App() {
                 )}
               </>
             )}
-
-            {/* Tombol suara + status */}
-            <VoiceControls
-              stateAvatar={stateAvatar}
-              merekam={merekam}
-              onRekam={aksi.rekamToggle}
-              terhubung={terhubung}
-              aiTerhubung={aiTerhubung}
-              terbuka={panelTerbuka}
-            />
           </main>
         </>
       ) : (
         <div className="flex-1 flex flex-col overflow-hidden min-h-0">
           {halaman === 'pengaturan' && (
-            <GerbangAdmin>
+            <GerbangAdmin onBack={() => setHalaman('beranda')}>
               <Settings
                 onBack={() => setHalaman('beranda')}
                 theme={tema}

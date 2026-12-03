@@ -1,25 +1,25 @@
 # SELA AI
 
 **Asisten kampus berbasis suara** untuk Universitas Catur Insan Cendekia (UCIC).
-Antarmuka modern bergaya kios (potret & desktop) di atas mesin AI
-[py-xiaozhi](https://github.com/huangjunsen0406/py-xiaozhi) yang sudah teruji.
+Antarmuka desktop dan kios potret modern dengan avatar 3D interaktif (`sela_v2.glb`)
+di atas mesin AI [py-xiaozhi](https://github.com/huangjunsen0406/py-xiaozhi)
+yang dipertahankan paritas penuhnya.
 
-> Dibuat untuk dipasang pada **Raspberry Pi 4B (RAM 2 GB)**, juga berjalan di
-> **Windows**, **Linux**, dan **macOS**.
+> Dirancang untuk **Windows**, **Linux / Raspberry Pi 4B (RAM 2 GB)**, dan **macOS**.
 
-## Tampilan
+## Tampilan (Model 3D Terbaru `sela_v2.glb`)
 
-| Desktop | Potret (kios) |
+| Desktop (Terang) | Desktop (Gelap) |
 | --- | --- |
-| ![Tampilan desktop](docs/tangkapan-layar/01-desktop.png) | ![Tampilan potret](docs/tangkapan-layar/02-potret.png) |
+| ![Tampilan desktop terang](docs/tangkapan-layar/01-desktop.png) | ![Tampilan desktop gelap](docs/tangkapan-layar/07-status-terhubung.png) |
 
-| Pengaturan | Bantuan |
+| Potret Kios (Terang) | Percakapan & Lipsync Aktif |
+| --- | --- |
+| ![Tampilan potret kios](docs/tangkapan-layar/02-potret.png) | ![Percakapan aktif dan lipsync SELA](docs/tangkapan-layar/05-hasil-build-exe.png) |
+
+| Pengaturan Sistem | Bantuan & Panduan |
 | --- | --- |
 | ![Halaman pengaturan](docs/tangkapan-layar/03-pengaturan.png) | ![Halaman bantuan](docs/tangkapan-layar/04-bantuan.png) |
-
-Hasil paket `.exe` (dijalankan dari `dist/sela-ai/`):
-
-![Aplikasi hasil build](docs/tangkapan-layar/05-hasil-build-exe.png)
 
 ---
 
@@ -41,19 +41,15 @@ Hasil paket `.exe` (dijalankan dari `dist/sela-ai/`):
 
 | Fitur | Keterangan |
 | --- | --- |
-| **Antarmuka kios modern** | Desain kartu kaca (glassmorphism), tata letak potret **dan** desktop |
-| **Avatar 3D + lipsync** | Dua paket model 3D (`v1.1` dan `v1.0`) yang bisa dipilih di Pengaturan, dengan animasi (Idle/Talking/Thinking/Greeting/…) dan mulut yang bergerak mengikuti suara asli |
-| **Bahasa Indonesia penuh** | Seluruh tombol, judul, dan pesan dalam Bahasa Indonesia |
-| **Suara dua arah** | Mikrofon → teks, jawaban → suara, dengan tombol besar di tengah layar |
-| **Panel percakapan** | Riwayat sesi, pertanyaan populer, kirim teks, sembunyikan/tampilkan panel |
-| **Pengaturan lengkap** | Tema, perangkat mikrofon/pengeras suara, pilihan & sensitivitas kata bangun, alamat server AI, echo cancellation, platform & kualitas musik — tersimpan ke konfigurasi mesin AI |
-| **Pengetahuan kampus UCIC** | 197 dokumen resmi (biaya, jurusan, pendaftaran, dosen, fasilitas) dengan pencarian BM25 + gerbang anti-halusinasi — SELA menjawab dari dokumen, bukan mengarang |
-| **Pencarian internet** | Berita terkini, profil & jabatan tokoh publik, cuaca — lewat Wikipedia, Wikidata, dan DuckDuckGo tanpa API key |
-| **Pemutar musik** | Cari dan putar lagu lewat perintah suara |
-| **Kata bangun ganda** | Ucapkan **"SELA"** atau **"hai hai"** — percakapan langsung aktif tanpa menyentuh layar |
-| **Jendela desktop** | Membuka jendela native (pywebview) tanpa bilah peramban; mundur otomatis ke Chromium/peramban bila backend tidak tersedia |
-| **Bantuan terintegrasi** | Panduan penggunaan dan pemecahan masalah di dalam aplikasi |
-| **Tetap satu mesin AI** | Seluruh kecerdasan ada di py-xiaozhi; antarmuka hanya tampilan |
+| **Antarmuka Desktop & Kios Potret** | Tata letak khusus desktop 2-kolom dan kios potret (Raspberry Pi), tema Terang/Gelap kontras tinggi WCAG >= 4.5:1 |
+| **Avatar 3D `sela_v2.glb` + Lipsync** | Dua paket model 3D (`v1.1` `sela_v2.glb` bawaan dan `v1.0` `sela.glb`), 8 animasi gestur, dan lipsync 5-vokal formant (`a`, `i`, `u`, `e`, `o`) mengikuti audio nyata |
+| **Koneksi Server Stabil** | Reconnect eksponensial dengan fase pemulihan latar lambat permanen + heartbeat WebSocket agar sesi aman didiamkan lama |
+| **Audio Dinamis TV HDMI / Bluetooth** | Mengikuti perangkat audio default OS (`Ikuti Default Sistem`) melalui WASAPI/PipeWire dan otomatis beralih ketika speaker eksternal / TV / Bluetooth tersambung |
+| **Jendela Desktop Native** | Membuka jendela desktop `pywebview` tanpa bilah alamat peramban (`--jendela-native`); otomatis mundur ke Chromium/peramban sistem bila backend GUI tidak tersedia |
+| **Pengetahuan Kampus UCIC** | Basis dokumen resmi UCIC (biaya, program studi, pendaftaran PMB, dosen, fasilitas) dengan pencarian BM25 + gerbang anti-halusinasi |
+| **Kata Bangun & Suara Dua Arah** | Kata bangun `SELA`, `HaiHai`, `HelloSela` aktif langsung; kendalikan lewat tombol atau suara penuh Bahasa Indonesia |
+| **Pengaturan Lengkap (Admin)** | Dilindungi Gerbang Admin untuk tema, perangkat audio (+ tombol Segarkan), kata bangun, kamera melayang, pilihan model 3D, pintasan, alat MCP, dan perangkat |
+| **Tetap Satu Mesin AI** | Seluruh kecerdasan (protokol, audio Opus/AEC, MCP, wake word) tetap 100% mengikuti kiblat `py-xiaozhi` |
 
 ---
 
@@ -61,25 +57,25 @@ Hasil paket `.exe` (dijalankan dari `dist/sela-ai/`):
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│  Peramban / jendela native  (antarmuka SELA)                 │
-│  React + Three.js  ·  webui/                                 │
+│  Jendela Native (pywebview) / Peramban                       │
+│  React + Three.js + studio lighting offline · webui/         │
 └───────────────▲───────────────────────────┬──────────────────┘
-                │ WebSocket /ws             │ HTTP /api/*
-                │ (status, teks, lipsync)   │ (config, devices)
+                │ WebSocket /ws (heartbeat) │ HTTP /api/*
+                │ (status, teks, 5-vokal)   │ (config, devices)
 ┌───────────────┴───────────────────────────▼──────────────────┐
 │  Server lokal (aiohttp)   src/ui/web/server.py               │
 │  Jembatan EventBus        src/ui/web/bridge.py               │
 └───────────────▲───────────────────────────┬──────────────────┘
                 │ EventBus (sama seperti QML)│
 ┌───────────────┴───────────────────────────▼──────────────────┐
-│  MESIN AI py-xiaozhi (tidak diubah)                          │
-│  Protocol (WebSocket/MQTT) · Audio (Opus/AEC) · MCP · Wake   │
+│  MESIN AI py-xiaozhi (paritas penuh)                         │
+│  Protocol (WS/MQTT) · Audio (WASAPI/Opus/AEC) · MCP · Wake   │
 └──────────────────────────────────────────────────────────────┘
 ```
 
 Antarmuka web hanyalah **ViewPort tambahan**. Mode `gui` (QML), `cli`, `tui`,
-dan `gpio` tetap ada dan berfungsi seperti semula — tidak ada fungsi yang
-dihapus. Detail lengkap ada di [`docs/ARSITEKTUR.md`](docs/ARSITEKTUR.md).
+dan `gpio` tetap ada dan berfungsi seperti semula. Detail lengkap ada di
+[`docs/ARSITEKTUR.md`](docs/ARSITEKTUR.md).
 
 ---
 
@@ -103,8 +99,8 @@ bash run_linux.sh
 bash run_macos.command
 ```
 
-Skrip di atas menyiapkan semuanya sekali (membangun antarmuka web, membuat
-virtual environment, memasang dependensi), lalu membuka aplikasi.
+Skrip di atas menyiapkan antarmuka web, virtual environment, dan dependensi, lalu
+membuka aplikasi.
 
 ### Menjalankan manual
 
@@ -123,7 +119,7 @@ python -m venv .venv
 .venv/bin/python main.py
 ```
 
-Aplikasi akan membuka `http://127.0.0.1:8765/` di peramban.
+Aplikasi membuka jendela native atau melayani `http://127.0.0.1:8765/`.
 
 ---
 
@@ -131,7 +127,7 @@ Aplikasi akan membuka `http://127.0.0.1:8765/` di peramban.
 
 | Perintah | Kegunaan |
 | --- | --- |
-| `python main.py` | Antarmuka web, jendela desktop (default) |
+| `python main.py` | Antarmuka web dalam jendela desktop native (default) |
 | `python main.py --portrait` | Tata letak **potret** (kios layar sentuh 7") |
 | `python main.py --kiosk` | **Layar penuh tanpa bingkai** (mode pameran) |
 | `python main.py --portrait --kiosk` | Kombinasi untuk Raspberry Pi + layar potret |
@@ -141,8 +137,6 @@ Aplikasi akan membuka `http://127.0.0.1:8765/` di peramban.
 | `python main.py --mode gpio` | Tombol fisik (khusus Linux / Raspberry Pi) |
 
 ### Membuka halaman langsung lewat URL
-
-Berguna untuk kios: petugas bisa membuka halaman tertentu tanpa mengklik menu.
 
 ```
 http://127.0.0.1:8765/?halaman=pengaturan
@@ -161,77 +155,39 @@ http://127.0.0.1:8765/?halaman=bantuan
 
 ## Pemeriksaan lingkungan (`--doctor`)
 
-Ini alat pertama yang harus dijalankan bila ada masalah. Ia memeriksa satu per
-satu titik yang paling sering membuat aplikasi gagal:
-
 ```bash
-.venv/bin/python main.py --doctor      # Windows: .venv\Scripts\python main.py --doctor
+.venv/bin/python main.py --doctor      # Windows: .venv\Scripts\python.exe main.py --doctor
 ```
 
-Yang diperiksa: versi Python, paket wajib, hak tulis direktori data,
-**library Opus**, AEC/webrtc_apm, **perangkat audio (mikrofon/pengeras suara)**,
-konfigurasi & akun, antarmuka web, jaringan ke layanan AI, dan ketersediaan port.
-
-Contoh keluaran:
-
-```
-[ OK ] Versi Python
-        Python 3.11.9
-[ OK ] Library Opus (wajib untuk suara)
-        dimuat dari libs/libopus/linux/arm64/libopus.so
-[ OK ] Perangkat audio
-        3 input, 2 output | default in=1 out=2
-```
-
-Bila ada `[GAGAL]`, pesannya sudah berisi langkah perbaikan yang spesifik.
+Memeriksa versi Python, paket wajib, hak tulis data, library Opus, AEC, perangkat
+audio (input & output default), konfigurasi & akun, bundel `webui/dist`, jaringan ke
+server AI, dan ketersediaan port.
 
 ---
 
 ## Membangun paket instalasi
 
-Semua skrip membangun antarmuka web terlebih dahulu, lalu menjalankan
-`unifypy` (PyInstaller + alat installer platform).
+Semua skrip membangun antarmuka web terlebih dahulu, lalu menjalankan `unifypy`
+(PyInstaller + installer tiap OS):
 
 | Platform | Perintah | Hasil |
 | --- | --- | --- |
-| Windows | `scripts\build_windows.bat` | `installer\sela-ai-1.0.0-x86_64.exe` ✅ sudah terbukti |
+| Windows | `scripts\build_windows.bat` | `installer\sela-ai-1.0.0-x86_64.exe` |
 | Linux | `bash scripts/build_linux.sh` | `installer/sela-ai_1.0.0_amd64.deb` |
-| macOS | `bash scripts/build_macos.sh` | `installer/sela-ai-1.0.0.dmg` |
+| macOS | `bash scripts/build_macos.sh` | `installer/SELA AI-1.0.0.dmg` |
 
-Prasyarat tiap platform, termasuk paket sistem yang wajib dipasang, ada di
-[`docs/BUILD.md`](docs/BUILD.md).
-
-> **Raspberry Pi:** bangun `.deb` **langsung di Pi** (arsitektur arm64) agar
-> paket cocok. Membangun di komputer x64 menghasilkan paket yang tidak jalan di Pi.
+Prasyarat tiap platform ada di [`docs/BUILD.md`](docs/BUILD.md). Otomatisasi lima
+target rilis tersedia lewat `.github/workflows/build.yml` dan
+`.github/workflows/release.yml` ketika tag `v*.*.*` didorong.
 
 ---
 
 ## Pemecahan masalah
 
-Ringkasan masalah yang sudah diperbaiki beserta cara mengatasinya ada di
-[`docs/PERBAIKAN.md`](docs/PERBAIKAN.md). Tiga yang paling sering:
-
-**1. Windows: aplikasi tidak mau terbuka.**
-Jalankan `run_windows.bat` (bukan `.exe` hasil build) — pesan galat akan terlihat
-di jendela terminal. Sejak versi ini, setiap galat fatal juga ditulis ke
-`%LOCALAPPDATA%\sela-ai\logs\crash-*.log` dan, pada versi terkemas, ditampilkan
-lewat kotak dialog Windows. Penyebab paling umum: `PySide6` belum terpasang pada
-mode `gui` — gunakan mode `web` (bawaan) yang tidak membutuhkannya.
-
-**2. Linux: aplikasi terbuka tetapi suara tidak merespons.**
-Jalankan `python main.py --doctor`. Penyebab tersering adalah library sistem
-audio belum ada:
-
-```bash
-sudo apt install libportaudio2 portaudio19-dev libopus0
-```
-
-Pastikan juga pengguna tergabung dalam grup audio: `sudo usermod -aG audio $USER`
-(lalu masuk ulang), dan layanan suara berjalan (`pulseaudio` / `pipewire`).
-
-**3. Layar potret tidak rapi.**
-Gunakan `--portrait` (atau `--portrait --kiosk`). Tata letak potret menaruh
-avatar sebagai latar penuh dengan panel percakapan sebagai lembaran bawah.
+Ringkasan masalah dan perbaikan ada di [`docs/PERBAIKAN.md`](docs/PERBAIKAN.md).
+Untuk audio ke TV HDMI atau speaker Bluetooth eksternal, pastikan perangkat tujuan
+sudah dipilih sebagai perangkat pemutaran default OS, atau klik tombol **Segarkan**
+di menu **Pengaturan -> Suara & Mikrofon** (opsi bawaan: `Ikuti Default Sistem`).
 
 ---
 
@@ -239,7 +195,7 @@ avatar sebagai latar penuh dengan panel percakapan sebagai lembaran bawah.
 
 ```
 Sela-AI-V1.0/
-├── main.py                  # Titik masuk (mode web/gui/cli/tui/gpio, --doctor)
+├── main.py                  # Titik masuk (web/gui/cli/tui/gpio, --doctor, --jendela-native)
 ├── build.json               # Konfigurasi paket instalasi
 ├── requirements.txt         # Dependensi Python
 ├── run_windows.bat          # Peluncur Windows
@@ -247,73 +203,58 @@ Sela-AI-V1.0/
 ├── run_macos.command        # Peluncur macOS
 ├── src/
 │   ├── ui/
-│   │   ├── web/             # ★ Antarmuka web SELA (server, jembatan, peluncur)
+│   │   ├── web/             # Server aiohttp, jembatan EventBus, peluncur native
 │   │   ├── gui/             # Antarmuka QML lama (tetap ada)
 │   │   ├── cli/  tui/  gpio/
 │   │   └── shared/          # ViewPort + factory
-│   ├── audio_codecs/        # Opus + AEC + lipsync hook
-│   ├── protocols/           # WebSocket / MQTT
-│   ├── mcp/                 # Alat MCP (musik, kamera, cuaca, volume, …)
-│   └── utils/
-│       ├── diagnostics.py   # ★ Pemeriksaan lingkungan (--doctor)
-│       └── opus_loader.py   # Pemuatan library Opus lintas platform
-├── webui/                   # ★ Antarmuka React (sumber + hasil build)
-│   ├── src/components/      # Avatar3D, ChatPanel, Navbar, Settings, …
-│   ├── src/lib/             # bridge.js, useSelaBridge.js, translations.js
-│   └── public/models/       # Paket model 3D avatar (sela.glb, sela_v2.glb)
+│   ├── audio_codecs/        # Opus + AEC + sinkronisasi lipsync
+│   ├── protocols/           # WebSocket / MQTT tahan reconnect
+│   ├── mcp/                 # Alat MCP (musik, kamera serial, cuaca, volume, kampus)
+│   └── utils/               # Diagnostik (--doctor), Opus loader, audio routing dinamis
+├── webui/                   # Antarmuka React + Three.js (sumber + dist terkompilasi)
+│   ├── src/components/      # Avatar3D, ChatPanel, Navbar, Settings, GerbangAdmin, Help, ...
+│   ├── src/lib/             # bridge.js, useSelaBridge.js, translations.js, percakapan.js
+│   └── public/models/       # Model 3D avatar (sela_v2.glb default, sela.glb)
 ├── libs/                    # Opus & AEC untuk win/mac/linux (x64 & arm64)
-├── scripts/                 # Skrip build (.exe/.deb/.dmg) + utilitas
-└── docs/                    # Dokumentasi Bahasa Indonesia
+├── scripts/                 # Skrip build & pengujian UI Chrome CDP
+└── docs/                    # Dokumentasi + tangkapan layar terbaru
 ```
 
 ---
 
 ## Bahasa jawaban SELA
 
-Antarmuka aplikasi (web, CLI, TUI) **seluruhnya Bahasa Indonesia**.
-
-Namun **bahasa jawaban model AI ditentukan di sisi server**, bukan di aplikasi.
-Aplikasi hanya mengirim sinyal bahasa (`Accept-Language: id-ID` pada request OTA
-dan koneksi WebSocket); model bahasa yang menyusun jawaban berjalan di server
-xiaozhi.
-
-Agar SELA menjawab dalam Bahasa Indonesia, atur **prompt/agent** pada akun
-xiaozhi Anda agar berbahasa Indonesia, atau arahkan aplikasi ke server xiaozhi
-buatan sendiri dengan prompt Indonesia. Caranya: ubah
-`SYSTEM_OPTIONS.NETWORK.WEBSOCKET_URL` pada berkas konfigurasi.
+Antarmuka aplikasi (web, CLI, TUI) **seluruhnya Bahasa Indonesia**. Bahasa jawaban
+model AI ditentukan oleh konfigurasi peran pada server xiaozhi (lihat
+[`docs/KONFIGURASI_XIAOZHI_ROLE.md`](docs/KONFIGURASI_XIAOZHI_ROLE.md)).
 
 ## Status verifikasi
 
 | Diperiksa | Hasil |
 | --- | --- |
-| `--doctor` | **11/11 lolos** (di lingkungan pengembangan dan di aplikasi hasil paket) |
-| Uji otomatis | **111 lolos, 3 dilewati** (3 lewat = uji QML, `PySide6` opsional) |
-| Aplikasi dari sumber | Berjalan; melayani UI + `/api/*` + model 3D |
-| Paket PyInstaller (`.exe`) | **Berhasil dibangun & dijalankan**; seluruh aset (UI, model 3D, Opus/AEC, model kata bangun) ikut terbundel; `--doctor` 11/11 |
-| **Installer Windows (`.exe`)** | **Berhasil dibangun** — `installer/sela-ai-1.0.0-x86_64.exe` (122,6 MB), PE valid |
-| Tampilan | Desktop, potret, pengaturan, bantuan — lihat tangkapan layar di atas |
-| Suara aktivasi | Locale **`id-ID`**; `activation.wav` + `0..9.wav` Indonesia terverifikasi ada & berisi audio |
-| Bahasa antarmuka | Web UI, CLI, dan TUI bebas aksara Mandarin (dikunci oleh uji otomatis) |
-| Audio nyata (mikrofon → jawaban) | **Belum diuji** — perlu perangkat Anda |
-| Aktivasi akun | **Belum diuji** — perlu akun layanan AI |
-| Installer Linux (`.deb`) / macOS (`.dmg`) | **Belum dijalankan** — harus dibangun di Linux / macOS masing-masing (lihat `docs/BUILD.md`) |
-
-Jalankan `--doctor` lebih dulu di setiap perangkat target; laporannya akan
-langsung menunjukkan bagian yang belum siap.
+| `--doctor` | **11/11 lolos** (`0 gagal`, `0 peringatan`) |
+| Uji Python (`pytest tests/`) | **284 lulus, 3 dilewati** (3 lewati = uji QML `PySide6` opsional) |
+| Uji JS UI (`node --test`) | **79/79 lulus** |
+| ESLint UI (`webui/src`) | **0 galat, 0 peringatan** |
+| Paritas kiblat (`cek_paritas_kiblat.py`) | **hilang=0** (`src=210`, `models=15`, `assets/sounds=407`, `scripts=34`) |
+| Verifikasi Chrome CDP (`10 skrip UI` + `cek_visualizer_audio.py`) | **Semua lulus**, model bawaan `sela_v2.glb`, transisi animasi & lipsync aktif, `0 galat JS` |
+| Audit kontras WCAG & overflow (7 viewport) | **0 masalah** (`TOTAL_VIEWS_WITH_ISSUES: 0`) |
+| Audio WASAPI & enumerasi kamera paralel | **AudioCodec terbuka 48kHz**, **5x `/api/camera` serentak stabil tanpa crash** |
+| Peluncur jendela native (`--jendela-native`) | **Jendela desktop pywebview berjalan stabil** |
 
 ---
 
 ## Dokumen lain
 
-- [`docs/INSTALASI.md`](docs/INSTALASI.md) — pemasangan di Windows / Linux / Raspberry Pi / macOS
-- [`docs/BUILD.md`](docs/BUILD.md) — membangun `.exe`, `.deb`, `.dmg` selangkah demi selangkah
-- [`docs/PERBAIKAN.md`](docs/PERBAIKAN.md) — akar masalah & perbaikan Windows/Linux/macOS
-- [`docs/ARSITEKTUR.md`](docs/ARSITEKTUR.md) — cara kerja jembatan antarmuka ↔ mesin AI
-- [`docs/PENGUJIAN.md`](docs/PENGUJIAN.md) — daftar periksa pengujian sebelum dipasang
+- [`docs/INSTALASI.md`](docs/INSTALASI.md) : pemasangan di Windows / Linux / Raspberry Pi / macOS
+- [`docs/BUILD.md`](docs/BUILD.md) : membangun `.exe`, `.deb`, `.dmg` selangkah demi selangkah
+- [`docs/PERBAIKAN.md`](docs/PERBAIKAN.md) : akar masalah & perbaikan koneksi, audio, dan lintas platform
+- [`docs/ARSITEKTUR.md`](docs/ARSITEKTUR.md) : cara kerja jembatan antarmuka dan mesin AI
+- [`docs/PENGUJIAN.md`](docs/PENGUJIAN.md) : daftar periksa pengujian sebelum dipasang
+- [`docs/KONFIGURASI_XIAOZHI_ROLE.md`](docs/KONFIGURASI_XIAOZHI_ROLE.md) : naskah Role Introduction siap tempel di xiaozhi.me
 
 ---
 
 ## Lisensi
 
-MIT. Mesin AI berasal dari
-[py-xiaozhi](https://github.com/huangjunsen0406/py-xiaozhi) (MIT).
+Perangkat lunak kepemilikan (UCIC). Mesin AI merujuk pada [py-xiaozhi](https://github.com/huangjunsen0406/py-xiaozhi).

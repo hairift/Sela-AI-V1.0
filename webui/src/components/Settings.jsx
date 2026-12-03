@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 /**
  * Halaman Pengaturan.
  *
@@ -25,21 +24,25 @@ const IconChevronLeft = () => (
 
 function Kartu({ judul, children }) {
   return (
-    <section className="rounded-2xl border border-gray-200/80 dark:border-slate-700/70 bg-white/80 dark:bg-slate-900/70 backdrop-blur-xl shadow-sm overflow-hidden">
-      <h2 className="px-5 pt-4 pb-2 text-[11px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500">
+    <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131b2e] shadow-sm overflow-hidden">
+      <h2 className="px-5 pt-4 pb-2 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 border-b border-slate-100 dark:border-slate-800/80">
         {judul}
       </h2>
-      <div className="px-5 pb-4 divide-y divide-gray-100 dark:divide-slate-800">{children}</div>
+      <div className="px-5 pb-4 divide-y divide-slate-200 dark:divide-slate-800">{children}</div>
     </section>
   )
 }
 
 function Baris({ label, keterangan, children }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-3">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3.5">
       <div className="min-w-0">
-        <p className="text-sm font-medium text-gray-700 dark:text-gray-200">{label}</p>
-        {keterangan && <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{keterangan}</p>}
+        <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">{label}</p>
+        {keterangan && (
+          <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
+            {keterangan}
+          </p>
+        )}
       </div>
       <div className="shrink-0">{children}</div>
     </div>
@@ -53,7 +56,7 @@ function Sakelar({ aktif, onChange, disabled }) {
       onClick={() => !disabled && onChange?.(!aktif)}
       disabled={disabled}
       className={`relative w-11 h-6 rounded-full transition-colors duration-200 ${
-        aktif ? 'bg-blue-600' : 'bg-gray-300 dark:bg-slate-700'
+        aktif ? 'bg-blue-700 dark:bg-blue-500' : 'bg-slate-300 dark:bg-slate-700'
       } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
       aria-pressed={aktif}
     >
@@ -294,7 +297,7 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
       if (d.ok) {
         setUjiMicHasil({
           nilai: d.nilai,
-          pesan: `${t.id.micLevel}: RMS ${d.rms} | ${t.id.micPeak} ${d.puncak} — ${d.saran}`,
+          pesan: `${t.id.micLevel}: RMS ${d.rms} | ${t.id.micPeak} ${d.puncak} - ${d.saran}`,
         })
       } else {
         setUjiMicHasil({ nilai: 'hening', pesan: d.error || t.id.micTestFail })
@@ -391,24 +394,25 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
   }
 
   return (
-    <div className="flex-1 overflow-y-auto">
-      <div className="sticky top-0 z-10 flex items-center gap-3 px-5 py-4 bg-[#f8faff]/90 dark:bg-slate-950/90 backdrop-blur-xl border-b border-gray-100 dark:border-slate-800">
+    <div className="flex-1 overflow-y-auto bg-[#f6f7fb] dark:bg-[#0b101b]">
+      <div className="sticky top-0 z-10 flex items-center gap-3 px-5 py-3.5 bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800">
         <button
+          type="button"
           onClick={onBack}
-          className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-600 dark:text-gray-300 transition-colors"
+          className="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors"
           aria-label={t.id.back}
         >
           <IconChevronLeft />
         </button>
         <div>
-          <h1 className="text-base font-bold text-gray-800 dark:text-gray-100">{t.id.settingsTitle}</h1>
-          <p className="text-[11px] text-gray-400 dark:text-gray-500">{t.id.settingsSubtitle}</p>
+          <h1 className="text-base font-bold text-slate-900 dark:text-slate-50">{t.id.settingsTitle}</h1>
+          <p className="text-xs text-slate-600 dark:text-slate-300">{t.id.settingsSubtitle}</p>
         </div>
       </div>
 
       <div className="max-w-2xl mx-auto px-4 py-5 space-y-4">
         {galat && (
-          <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-700 px-4 py-3 text-xs text-amber-700 dark:text-amber-300">
+          <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-700 px-4 py-3 text-xs text-amber-800 dark:text-amber-200">
             {galat}
           </div>
         )}
@@ -423,7 +427,7 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
                   className={`px-3 py-1.5 text-xs font-semibold transition-colors ${
                     theme === mode
                       ? 'bg-blue-600 text-white'
-                      : 'bg-white dark:bg-slate-900 text-gray-500 dark:text-gray-400'
+                      : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200'
                   }`}
                 >
                   {mode === 'light' ? t.id.themeLight : t.id.themeDark}
@@ -484,7 +488,7 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
                 }
                 className="w-28 accent-blue-600"
               />
-              <span className="text-xs font-mono text-gray-500 dark:text-gray-400 w-9 text-right">
+              <span className="text-xs font-mono text-slate-700 dark:text-slate-200 w-9 text-right">
                 {(config?.wakeWordThreshold ?? 0.2).toFixed(2)}
               </span>
             </div>
@@ -511,45 +515,84 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
           <Baris label={t.id.connectionStatus}>
             <span
               className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
-                terhubung ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
+                terhubung ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'
               }`}
             >
-              <span className={`w-2 h-2 rounded-full ${terhubung ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+              <span className={`w-2 h-2 rounded-full ${terhubung ? 'bg-emerald-600 dark:bg-emerald-400' : 'bg-amber-600 dark:bg-amber-400'}`} />
               {terhubung ? t.id.connected : t.id.disconnected}
             </span>
           </Baris>
         </Kartu>
 
         <Kartu judul={t.id.sectionAudio}>
-          <Baris label={t.id.inputDevice}>
+          <Baris
+            label={t.id.inputDevice}
+            keterangan={
+              config?.activeInputDevice
+                ? `Aktif saat ini: ${config.activeInputDevice}`
+                : 'Otomatis mengikuti mikrofon default sistem.'
+            }
+          >
             <select
               value={config?.inputDevice || ''}
               disabled={!config}
               onChange={(e) => simpan({ inputDevice: e.target.value })}
-              className="max-w-[190px] text-xs px-2 py-1.5 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-gray-600 dark:text-gray-300 outline-none"
+              className="w-full sm:w-64 text-xs px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
             >
-              <option value="">{t.id.defaultDevice}</option>
+              <option value="">Ikuti Default Sistem (Otomatis)</option>
               {perangkat.input.map((d) => (
-                <option key={d.index} value={d.name}>
-                  {d.name}
+                <option key={d.index} value={d.raw_name || d.name}>
+                  {d.label || d.name}
                 </option>
               ))}
             </select>
           </Baris>
-          <Baris label={t.id.outputDevice}>
-            <select
-              value={config?.outputDevice || ''}
-              disabled={!config}
-              onChange={(e) => simpan({ outputDevice: e.target.value })}
-              className="max-w-[190px] text-xs px-2 py-1.5 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-gray-600 dark:text-gray-300 outline-none"
-            >
-              <option value="">{t.id.defaultDevice}</option>
-              {perangkat.output.map((d) => (
-                <option key={d.index} value={d.name}>
-                  {d.name}
-                </option>
-              ))}
-            </select>
+          <Baris
+            label={t.id.outputDevice}
+            keterangan={
+              config?.activeOutputDevice
+                ? `Aktif saat ini: ${config.activeOutputDevice}`
+                : 'Mengikuti perangkat audio default OS (TV HDMI, Bluetooth, atau Speaker).'
+            }
+          >
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <select
+                value={config?.outputDevice || ''}
+                disabled={!config}
+                onChange={(e) => simpan({ outputDevice: e.target.value })}
+                className="w-full sm:w-64 text-xs px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+              >
+                <option value="">Ikuti Default Sistem (Otomatis)</option>
+                {perangkat.output.map((d) => (
+                  <option key={d.index} value={d.raw_name || d.name}>
+                    {d.label || d.name}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    const r = await fetch('/api/devices?refresh=1')
+                    const d = await r.json()
+                    if (d.ok && d.devices) {
+                      setPerangkat({
+                        input: d.devices.input || [],
+                        output: d.devices.output || [],
+                      })
+                    }
+                    const rc = await fetch('/api/config')
+                    const dc = await rc.json()
+                    if (dc.ok && dc.config) setConfig(dc.config)
+                  } catch (_) {
+                    // abaikan
+                  }
+                }}
+                className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap"
+              >
+                Segarkan
+              </button>
+            </div>
           </Baris>
           <Baris
             label={t.id.micTest}
@@ -657,7 +700,7 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
         </Kartu>
 
         <Kartu judul={t.id.modelTitle}>
-          <p className="px-5 pt-1 pb-2 text-xs text-gray-400 dark:text-gray-500 leading-relaxed">
+          <p className="px-5 pt-1 pb-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
             {t.id.modelDesc}
           </p>
           <div className="px-5 pb-4 space-y-2">
@@ -687,7 +730,7 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
                         </span>
                       )}
                     </span>
-                    <span className="block text-[11px] text-gray-400 dark:text-gray-500 mt-0.5">
+                    <span className="block text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
                       {m.berkas} · {m.ukuran} · {t.id.modelDetail}
                     </span>
                   </span>
@@ -706,7 +749,7 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
               )
             })}
           </div>
-          <p className="px-5 pb-4 text-[11px] text-gray-400 dark:text-gray-500 leading-relaxed">
+          <p className="px-5 pb-4 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
             {t.id.modelRestartNote}
           </p>
         </Kartu>
@@ -721,7 +764,7 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
           </Baris>
           {(config?.shortcuts || []).map((s) => (
             <Baris key={s.nama} label={s.keterangan}>
-              <kbd className="text-[11px] font-mono px-2 py-1 rounded-lg bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-slate-700">
+              <kbd className="text-[11px] font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-slate-700">
                 {[s.modifier, s.key].filter(Boolean).join(' + ')}
               </kbd>
             </Baris>
@@ -730,7 +773,7 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
 
         <Kartu judul={t.id.sectionMcp}>
           <div className="px-5 pb-4 space-y-3">
-            <p className="text-[11px] text-gray-400 dark:text-gray-500 leading-relaxed">
+            <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
               {t.id.mcpDesc}
             </p>
             <div className="flex items-center gap-2">
@@ -741,21 +784,21 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
                 placeholder={t.id.mcpSearchPlaceholder}
                 className="flex-1 text-[11px] px-2.5 py-1.5 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-gray-600 dark:text-gray-300 outline-none"
               />
-              <span className="text-[10px] font-semibold text-gray-400 dark:text-gray-500 whitespace-nowrap">
+              <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">
                 {(config?.mcpDisabled || []).length} {t.id.mcpDisabledCount}
               </span>
             </div>
             {mcpMemuat && mcpTools.length === 0 ? (
-              <p className="text-[11px] text-gray-400 dark:text-gray-500">{t.id.logLoading}</p>
+              <p className="text-[11px] text-slate-600 dark:text-slate-300">{t.id.logLoading}</p>
             ) : mcpTools.length === 0 ? (
-              <p className="text-[11px] text-gray-400 dark:text-gray-500">{t.id.mcpNone}</p>
+              <p className="text-[11px] text-slate-600 dark:text-slate-300">{t.id.mcpNone}</p>
             ) : kelompokMcp.length === 0 ? (
-              <p className="text-[11px] text-gray-400 dark:text-gray-500">{t.id.mcpNotFound}</p>
+              <p className="text-[11px] text-slate-600 dark:text-slate-300">{t.id.mcpNotFound}</p>
             ) : (
               <div className="space-y-3">
                 {kelompokMcp.map((grup) => (
                   <div key={grup.nama}>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-1.5">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300 mb-1.5">
                       {grup.label}
                     </p>
                     <div className="space-y-1.5">
@@ -767,7 +810,7 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
                               <p className="text-xs font-medium text-gray-700 dark:text-gray-200 truncate">
                                 {tl.label || tl.name}
                               </p>
-                              <p className="text-[10px] text-gray-400 dark:text-gray-500 font-mono truncate">
+                              <p className="text-[10px] text-slate-600 dark:text-slate-300 font-mono truncate">
                                 {tl.name}
                               </p>
                             </div>
@@ -789,7 +832,7 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
 
         <Kartu judul={t.id.sectionPerangkat}>
           <div className="px-5 py-3 space-y-3">
-            <p className="text-[11px] text-gray-400 dark:text-gray-500 leading-relaxed">
+            <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
               {t.id.perangkatDesc}
             </p>
 
@@ -803,7 +846,7 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
                     type="button"
                     data-salin-serial="1"
                     onClick={() => salinTeks(infoPerangkat.serialNumber)}
-                    className="text-[10px] px-2 py-1 rounded-lg bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-slate-700"
+                    className="text-[10px] px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-gray-200 dark:hover:bg-slate-700"
                   >
                     {salinan === infoPerangkat.serialNumber ? t.id.perangkatDisalin : t.id.perangkatSalin}
                   </button>
@@ -822,8 +865,8 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
                 data-perangkat-status={infoPerangkat?.activated ? 'aktif' : 'belum'}
                 className={`text-[11px] font-semibold px-2 py-1 rounded-lg ${
                   infoPerangkat?.activated
-                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                    : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                    ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+                    : 'bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
                 }`}
               >
                 {infoPerangkat?.activated ? t.id.perangkatAktif : t.id.perangkatBelum}
@@ -831,7 +874,7 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
             </Baris>
 
             <Baris label={t.id.perangkatVersi}>
-              <span className="text-[11px] font-mono text-gray-500 dark:text-gray-400">
+              <span className="text-[11px] font-mono text-slate-700 dark:text-slate-200">
                 {infoPerangkat?.activationVersion || '-'}
               </span>
             </Baris>
@@ -861,7 +904,7 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
                   data-periksa-aktivasi="1"
                   onClick={periksaAktivasi}
                   disabled={periksaPerangkat}
-                  className="text-[11px] px-2.5 py-1.5 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 disabled:opacity-40"
+                  className="text-[11px] px-2.5 py-1.5 rounded-lg bg-blue-700 text-white font-semibold hover:bg-blue-800 disabled:opacity-40"
                 >
                   {periksaPerangkat ? t.id.perangkatMemeriksa : t.id.perangkatPeriksa}
                 </button>
@@ -874,7 +917,7 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
                     }
                   }}
                   disabled={periksaPerangkat}
-                  className="text-[11px] px-2.5 py-1.5 rounded-lg bg-amber-600 text-white font-semibold hover:bg-amber-700 disabled:opacity-40"
+                  className="text-[11px] px-2.5 py-1.5 rounded-lg bg-amber-800 text-white font-semibold hover:bg-amber-900 disabled:opacity-40"
                 >
                   {t.id.perangkatIdentitasBaru}
                 </button>
@@ -883,7 +926,7 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
                   data-konsol-xiaozhi="1"
                   onClick={() => bukaKonsol(infoPerangkat?.consoleUrl)}
                   disabled={!infoPerangkat?.consoleUrl}
-                  className="text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-700 text-white font-semibold hover:bg-slate-800 disabled:opacity-40"
+                  className="text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-800 text-white font-semibold hover:bg-slate-900 disabled:opacity-40"
                 >
                   {t.id.perangkatKonsol}
                 </button>
@@ -917,7 +960,7 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
               {hasilPeriksa && !hasilPeriksa.code && (
                 <p
                   data-hasil-periksa={hasilPeriksa.ok ? 'ok' : 'gagal'}
-                  className="text-[10px] text-gray-400 dark:text-gray-500 leading-relaxed"
+                  className="text-[10px] text-slate-600 dark:text-slate-300 leading-relaxed"
                 >
                   {hasilPeriksa.ok
                     ? t.id.perangkatSudahTerdaftar
@@ -925,10 +968,10 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
                 </p>
               )}
 
-              <p className="text-[10px] text-gray-400 dark:text-gray-500 leading-relaxed">
+              <p className="text-[10px] text-slate-600 dark:text-slate-300 leading-relaxed">
                 {t.id.perangkatIdentitasBaruDesc}
               </p>
-              <p className="text-[10px] text-gray-400 dark:text-gray-500 leading-relaxed">
+              <p className="text-[10px] text-slate-600 dark:text-slate-300 leading-relaxed">
                 {t.id.perangkatKonsolDesc}
               </p>
             </div>
@@ -937,7 +980,7 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
 
         <Kartu judul={t.id.logTitle}>
           <div className="px-5 pb-4 space-y-2">
-            <p className="text-[11px] text-gray-400 dark:text-gray-500 leading-relaxed">
+            <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
               {t.id.logDesc}
             </p>
             <div className="flex items-center gap-2">
@@ -948,7 +991,7 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
                 {t.id.logRefresh}
               </button>
               {logJalur && (
-                <span className="text-[10px] text-gray-400 dark:text-gray-500 truncate">
+                <span className="text-[10px] text-slate-600 dark:text-slate-300 truncate">
                   {logJalur}
                 </span>
               )}
@@ -965,12 +1008,12 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
 
         <Kartu judul={t.id.aboutApp}>
           <Baris label={t.id.version}>
-            <span className="text-xs font-mono text-gray-500 dark:text-gray-400">
+            <span className="text-xs font-mono text-slate-700 dark:text-slate-200">
               {config?.version || '1.0.0'}
             </span>
           </Baris>
           <Baris label="Mesin AI">
-            <span className="text-xs font-mono text-gray-500 dark:text-gray-400">py-xiaozhi</span>
+            <span className="text-xs font-mono text-slate-700 dark:text-slate-200">py-xiaozhi</span>
           </Baris>
         </Kartu>
 
@@ -978,7 +1021,7 @@ export default function Settings({ onBack, theme, setTheme, terhubung = false })
           <p className="text-center text-[11px] text-blue-500 font-medium">Menyimpan...</p>
         )}
 
-        <p className="text-center text-[11px] text-gray-400 dark:text-gray-500 leading-relaxed">
+        <p className="text-center text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
           {t.id.restartNote}
         </p>
       </div>

@@ -246,3 +246,89 @@ def test_pesan_sambung_ulang_diteruskan_ke_peramban():
     assert "3" in terkirim[0]["status"] and "8" in terkirim[0]["status"]
     # Berbahasa Indonesia, bukan aksara Han.
     assert not any("\u4e00" <= c <= "\u9fff" for c in terkirim[0]["status"])
+
+
+def test_sambung_ulang_mengulang_bila_percobaan_pertama_gagal(monkeypatch):
+    """Bila percobaan ke-1..2 gagal, loop harus tetap mencoba sampai berhasil."""
+
+    class ProtokolGagalLaluPulih(ProtokolUji):
+        def __init__(self) -> None:
+            super().__init__()
+            self.percobaan_ke = 0
+
+        async def connect(self, timeout: float = 12.0) -> bool:
+            self.percobaan_ke += 1
+            self.koneksi += 1
+            if self.percobaan_ke < 3:
+                return False
+            self.masih_terhubung = True
+            self._reconnect_attempts = 0
+            return True
+
+    async def tidur_cepat(_sec: float) -> bool:
+        return True
+
+    async def skenario() -> None:
+        p = ProtokolGagalLaluPulih()
+        p.enable_auto_reconnect(True, max_attempts=5, continuous=False)
+        monkeypatch.setattr(p, "_sleep_interruptible", tidur_cepat)
+        error_msgs: list[str] = []
+
+        async def catat_err(msg: str) -> None:
+            error_msgs.append(msg)
+
+        p.on_network_error(catat_err)
+        p.masih_terhubung = False
+        await p._handle_connection_loss("wifi goyang")
+
+        assert p.percobaan_ke == 3
+        assert p.masih_terhubung is True
+        assert p._reconnect_attempts == 0
+        assert error_msgs == []
+
+    asyncio.run(skenario())
+
+
+def test_penutupan_normal_web_tetap_siap_tanpa_merah():
+    """Penutupan diam oleh server (clean=True) harus menjaga UI tetap Siap (hijau)."""
+    from src.ui.web.bridge import SelaBridge
+
+    bus = EventBus()
+    jembatan = SelaBridge(bus)
+    terkirim: list[dict] = []
+
+    async def tiru(pesan: dict) -> None:
+        terkirim.append(pesan)
+
+    jembatan.broadcast = tiru  # type: ignore[assignment]
+
+    async def skenario() -> None:
+        await jembatan._on_protocol_disconnected({"clean": True})
+
+    asyncio.run(skenario())
+    assert terkirim
+    assert terkirim[0]["t"] == "status"
+    assert terkirim[0]["connected"] is True
+    assert terkirim[0]["standby"] is True
+    assert terkirim[0]["status"] == "Siap"
+
+
+def test_connect_setelah_disconnect_tetap_berhasil():
+    """ProtocolTransport.connect() harus membersihkan sisa _is_closing."""
+    from src.utils.config_manager import initialize_config, reset_config
+
+    reset_config()
+    initialize_config()
+    bus = EventBus()
+    transport = ProtocolTransport(bus)
+    p = ProtokolUji()
+    p._is_closing = True
+    p.masih_terhubung = False
+    transport._protocol = p
+
+    async def skenario() -> None:
+        ok = await transport.connect()
+        assert ok is True
+        assert p._is_closing is False
+
+    asyncio.run(skenario())
